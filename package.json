@@ -1,0 +1,23 @@
+{
+  "name": "glass-cards",
+  "version": "0.1.0",
+  "description": "Cards com visual de vidro fosco para o Home Assistant",
+  "private": true,
+  "type": "module",
+  "main": "dist/glass-cards.js",
+  "scripts": {
+    "build": "tsc --noEmit && vite build",
+    "dev": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
