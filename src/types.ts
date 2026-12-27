@@ -71,6 +71,17 @@ export interface GlassTileConfig {
   svg_active?: string;
 }
 
+export interface GlassWaterTankConfig {
+  type?: string;
+  /** Sensor com o volume de água, em litros. */
+  entity: string;
+  name?: string;
+  /** Capacidade da caixa em litros; o nível é volume / capacidade. */
+  capacity?: number;
+  /** Sensor com o nível em % (0 a 100). Tem prioridade sobre `capacity`. */
+  percent_entity?: string;
+}
+
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];

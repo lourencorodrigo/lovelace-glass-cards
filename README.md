@@ -5,6 +5,7 @@ Cards com visual de vidro fosco para o Home Assistant, em um único arquivo: `di
 Cards disponíveis:
 
 - [`glass-tile`](#glass-tile): botão com ícone, nome e estado.
+- [`glass-water-tank`](#glass-water-tank): caixa d'água com nível animado, nome e volume em litros.
 
 ## Instalação
 
@@ -56,6 +57,38 @@ Comportamento:
 
 O card também pode ser configurado pelo editor visual do painel.
 
+## glass-water-tank
+
+Caixa d'água do mesmo tamanho do `glass-tile`: a água sobe e desce, com ondas, conforme o nível. Mostra o nível em %, o nome e o volume em litros.
+
+```yaml
+type: custom:glass-water-tank
+entity: sensor.caixa_dagua_volume
+name: Caixa d'água
+capacity: 1000
+```
+
+Se você já tem um sensor com o nível em %, use-o no lugar da capacidade:
+
+```yaml
+type: custom:glass-water-tank
+entity: sensor.caixa_dagua_volume
+percent_entity: sensor.caixa_dagua_nivel
+```
+
+| Opção | Obrigatória | Descrição |
+|---|---|---|
+| `entity` | sim | Sensor com o volume de água, em litros. |
+| `name` | não | Nome exibido. Padrão: o nome da entidade. |
+| `capacity` | uma das duas | Capacidade da caixa em litros. O nível é `volume / capacity`. |
+| `percent_entity` | uma das duas | Sensor com o nível em % (0 a 100). Tem prioridade sobre `capacity`. |
+
+Comportamento:
+
+- **Toque** ou **toque longo**: abre os detalhes do sensor de volume.
+- O nível é limitado entre 0 e 100%. Sem valor numérico (sensor indisponível), a água some e o card fica esmaecido.
+- A cor da água vem de `--glass-water-color` (padrão `#2f9bff`).
+
 ## Aparência
 
 O visual é ajustável por variáveis CSS, no tema ou com card-mod:
@@ -67,6 +100,7 @@ O visual é ajustável por variáveis CSS, no tema ou com card-mod:
 | `--glass-border` | `rgba(255, 255, 255, 0.4)` | `rgba(255, 255, 255, 0.14)` |
 | `--glass-radius` | `16px` | `16px` |
 | `--glass-active-color` | cor de estado ativo do tema | cor de estado ativo do tema |
+| `--glass-water-color` | `#2f9bff` | `#2f9bff` |
 
 Exemplo em um tema:
 

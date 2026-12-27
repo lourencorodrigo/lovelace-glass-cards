@@ -31,7 +31,7 @@ export function makeHass(
 }
 
 /** Monta um card no documento e espera a primeira renderização. */
-export async function mount<K extends 'glass-tile'>(
+export async function mount<K extends 'glass-tile' | 'glass-water-tank'>(
   tag: K,
   config: unknown,
   hass: HomeAssistant,
