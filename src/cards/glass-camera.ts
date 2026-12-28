@@ -347,11 +347,25 @@ export class GlassCamera extends LitElement {
         margin: auto;
         padding: 0;
         overflow: hidden;
-        color: #fff;
-        background: #15171c;
-        border: 1px solid rgba(255, 255, 255, 0.14);
+        --_live-color: #15171c;
+        --_live-bg: #f7f8fa;
+        --_live-border: rgba(0, 0, 0, 0.1);
+        --_button-color: var(--_live-color);
+        --_button-bg: rgba(0, 0, 0, 0.08);
+        --_button-active-bg: rgba(0, 0, 0, 0.2);
+        color: var(--_live-color);
+        background: var(--_live-bg);
+        border: 1px solid var(--_live-border);
         border-radius: var(--glass-radius, 26px);
         box-shadow: 0 24px 80px rgba(0, 0, 0, 0.5);
+      }
+
+      :host([dark]) dialog {
+        --_live-color: #fff;
+        --_live-bg: #15171c;
+        --_live-border: rgba(255, 255, 255, 0.14);
+        --_button-bg: rgba(255, 255, 255, 0.14);
+        --_button-active-bg: rgba(255, 255, 255, 0.35);
       }
 
       dialog:focus {
@@ -387,8 +401,8 @@ export class GlassCamera extends LitElement {
       }
 
       dialog .privacy-button.on {
-        color: #15171c;
-        background: #fff;
+        color: var(--_live-bg);
+        background: var(--_live-color);
       }
 
       dialog .record-button.recording {
@@ -448,8 +462,8 @@ export class GlassCamera extends LitElement {
         height: 44px;
         margin: 0;
         padding: 0;
-        color: #fff;
-        background: rgba(255, 255, 255, 0.14);
+        color: var(--_button-color);
+        background: var(--_button-bg);
         border: 0;
         border-radius: 50%;
         cursor: pointer;
@@ -458,7 +472,7 @@ export class GlassCamera extends LitElement {
       }
 
       dialog button:active {
-        background: rgba(255, 255, 255, 0.35);
+        background: var(--_button-active-bg);
       }
 
       dialog button:focus-visible {
@@ -466,9 +480,11 @@ export class GlassCamera extends LitElement {
         outline-offset: 2px;
       }
 
+      /* A área do vídeo é escura nos dois temas. */
       .stage {
         position: relative;
         aspect-ratio: 16 / 9;
+        color: #fff;
         background: #000;
       }
 
@@ -519,6 +535,10 @@ export class GlassCamera extends LitElement {
         grid-template: repeat(3, 44px) / repeat(3, 44px);
         grid-template-areas: '. up .' 'left . right' '. down .';
         transform: translateY(-50%);
+        /* Sobre o vídeo, as cores não dependem do tema. */
+        --_button-color: #fff;
+        --_button-bg: rgba(0, 0, 0, 0.45);
+        --_button-active-bg: rgba(255, 255, 255, 0.35);
         /* Só aparece quando a janela já está quase no tamanho final. */
         animation: ptz-in 300ms ease 260ms backwards;
       }
@@ -527,10 +547,6 @@ export class GlassCamera extends LitElement {
         from {
           opacity: 0;
         }
-      }
-
-      .ptz button {
-        background: rgba(0, 0, 0, 0.45);
       }
 
       .up {
@@ -556,10 +572,10 @@ export class GlassCamera extends LitElement {
           justify-content: center;
           padding: 16px;
           transform: none;
-        }
-
-        .ptz button {
-          background: rgba(255, 255, 255, 0.14);
+          /* Fora do vídeo, voltam às cores da janela. */
+          --_button-color: inherit;
+          --_button-bg: inherit;
+          --_button-active-bg: inherit;
         }
       }
     `,
