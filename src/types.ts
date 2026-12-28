@@ -71,6 +71,10 @@ export interface GlassTileConfig {
   svg?: string;
   /** URL de um SVG mostrado só com a entidade ligada. Padrão: `svg`. */
   svg_active?: string;
+  /** Mostra o slider de luminosidade em luzes que aceitam brilho. */
+  slider?: boolean;
+  /** `card`: a luz preenche o card (padrão). `capsule`: barra arredondada. */
+  slider_style?: 'card' | 'capsule';
 }
 
 export interface GlassWaterTankConfig {

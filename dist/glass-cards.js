@@ -1,9 +1,9 @@
-var p = /* @__PURE__ */ new Set([
+var m = /* @__PURE__ */ new Set([
 	"light",
 	"switch",
 	"fan",
 	"input_boolean"
-]), re = /* @__PURE__ */ new Set([
+]), ee = /* @__PURE__ */ new Set([
 	"on",
 	"open",
 	"opening",
@@ -14,9 +14,9 @@ var p = /* @__PURE__ */ new Set([
 	"cooling",
 	"cleaning",
 	"active"
-]), et = /^[a-z0-9_]+\.[a-z0-9_]+$/, tt = 10;
+]), se = /^[a-z0-9_]+\.[a-z0-9_]+$/, ce = 10;
 function i(e) {
-	return typeof e == "string" && et.test(e);
+	return typeof e == "string" && se.test(e);
 }
 function a(e) {
 	return e.split(".", 1)[0];
@@ -24,7 +24,11 @@ function a(e) {
 function o(e) {
 	return !e || e.state === "unavailable" || e.state === "unknown";
 }
-function s(e, t) {
+function s(e) {
+	let t = Number(e?.attributes?.brightness);
+	return e?.state !== "on" || !(t > 0) ? 0 : Math.min(100, Math.max(1, Math.round(t / 255 * 100)));
+}
+function c(e, t) {
 	if (!t) return "";
 	if (t.state === "unavailable") return "Indisponível";
 	if (t.state === "unknown") return "Desconhecido";
@@ -32,23 +36,23 @@ function s(e, t) {
 	let n = t.attributes?.unit_of_measurement;
 	return n ? `${t.state} ${n}` : t.state;
 }
-function c(e, t) {
+function l(e, t) {
 	return t?.name || e?.attributes?.friendly_name || t?.entity || "";
 }
-function l(e, t, n = {}) {
+function u(e, t, n = {}) {
 	e.dispatchEvent(new CustomEvent(t, {
 		detail: n,
 		bubbles: !0,
 		composed: !0
 	}));
 }
-function u(e, t) {
-	l(e, "hass-more-info", { entityId: t });
-}
 function d(e, t) {
+	u(e, "hass-more-info", { entityId: t });
+}
+function f(e, t) {
 	return e.callService("homeassistant", "toggle", { entity_id: t });
 }
-function f({ onTap: e, onHold: t }) {
+function p({ onTap: e, onHold: t }) {
 	let n, r = !1, i = 0, a = 0, o = () => {
 		clearTimeout(n), n = void 0;
 	};
@@ -62,7 +66,7 @@ function f({ onTap: e, onHold: t }) {
 		pointermove(e) {
 			if (n === void 0) return;
 			let t = (e.clientX ?? 0) - i, r = (e.clientY ?? 0) - a;
-			Math.hypot(t, r) > tt && o();
+			Math.hypot(t, r) > ce && o();
 		},
 		pointerup: o,
 		pointercancel() {
@@ -88,43 +92,43 @@ function e(e, t, { name: n, description: r }) {
 	});
 }
 // node_modules/@lit/reactive-element/css-tag.js
-var m = globalThis, h = m.ShadowRoot && (m.ShadyCSS === void 0 || m.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, g = Symbol(), ee = /* @__PURE__ */ new WeakMap(), te = class {
+var h = globalThis, g = h.ShadowRoot && (h.ShadyCSS === void 0 || h.ShadyCSS.nativeShadow) && "adoptedStyleSheets" in Document.prototype && "replace" in CSSStyleSheet.prototype, _ = Symbol(), v = /* @__PURE__ */ new WeakMap(), y = class {
 	constructor(e, t, n) {
-		if (this._$cssResult$ = !0, n !== g) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
+		if (this._$cssResult$ = !0, n !== _) throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");
 		this.cssText = e, this.t = t;
 	}
 	get styleSheet() {
 		let e = this.o, t = this.t;
-		if (h && e === void 0) {
+		if (g && e === void 0) {
 			let n = t !== void 0 && t.length === 1;
-			n && (e = ee.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && ee.set(t, e));
+			n && (e = v.get(t)), e === void 0 && ((this.o = e = new CSSStyleSheet()).replaceSync(this.cssText), n && v.set(t, e));
 		}
 		return e;
 	}
 	toString() {
 		return this.cssText;
 	}
-}, ne = (e) => new te(typeof e == "string" ? e : e + "", void 0, g), t = (e, ...t) => new te(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
+}, b = (e) => new y(typeof e == "string" ? e : e + "", void 0, _), t = (e, ...t) => new y(e.length === 1 ? e[0] : t.reduce((t, n, r) => t + ((e) => {
 	if (!0 === e._$cssResult$) return e.cssText;
 	if (typeof e == "number") return e;
 	throw Error("Value passed to 'css' function must be a 'css' function result: " + e + ". Use 'unsafeCSS' to pass non-literal values, but take care to ensure page security.");
-})(n) + e[r + 1], e[0]), e, g), ie = (e, t) => {
-	if (h) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
+})(n) + e[r + 1], e[0]), e, _), x = (e, t) => {
+	if (g) e.adoptedStyleSheets = t.map((e) => e instanceof CSSStyleSheet ? e : e.styleSheet);
 	else for (let n of t) {
-		let t = document.createElement("style"), r = m.litNonce;
+		let t = document.createElement("style"), r = h.litNonce;
 		r !== void 0 && t.setAttribute("nonce", r), t.textContent = n.cssText, e.appendChild(t);
 	}
-}, ae = h ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
+}, S = g ? (e) => e : (e) => e instanceof CSSStyleSheet ? ((e) => {
 	let t = "";
 	for (let n of e.cssRules) t += n.cssText;
-	return ne(t);
+	return b(t);
 })(e) : e, 
 // node_modules/@lit/reactive-element/reactive-element.js
-{ is: oe, defineProperty: se, getOwnPropertyDescriptor: ce, getOwnPropertyNames: le, getOwnPropertySymbols: ue, getPrototypeOf: de } = Object, n = globalThis, r = n.trustedTypes, nt = r ? r.emptyScript : "", rt = n.reactiveElementPolyfillSupport, _ = (e, t) => e, v = {
+{ is: te, defineProperty: ne, getOwnPropertyDescriptor: re, getOwnPropertyNames: ie, getOwnPropertySymbols: ae, getPrototypeOf: oe } = Object, n = globalThis, r = n.trustedTypes, le = r ? r.emptyScript : "", ue = n.reactiveElementPolyfillSupport, C = (e, t) => e, de = {
 	toAttribute(e, t) {
 		switch (t) {
 			case Boolean:
-				e = e ? nt : null;
+				e = e ? le : null;
 				break;
 			case Object:
 			case Array: e = e == null ? e : JSON.stringify(e);
@@ -149,30 +153,30 @@ var m = globalThis, h = m.ShadowRoot && (m.ShadyCSS === void 0 || m.ShadyCSS.nat
 		}
 		return n;
 	}
-}, it = (e, t) => !oe(e, t), at = {
+}, et = (e, t) => !te(e, t), tt = {
 	attribute: !0,
 	type: String,
-	converter: v,
+	converter: de,
 	reflect: !1,
 	useDefault: !1,
-	hasChanged: it
+	hasChanged: et
 };
 Symbol.metadata ??= Symbol("metadata"), n.litPropertyMetadata ??= /* @__PURE__ */ new WeakMap();
-var y = class extends HTMLElement {
+var w = class extends HTMLElement {
 	static addInitializer(e) {
 		this._$Ei(), (this.l ??= []).push(e);
 	}
 	static get observedAttributes() {
 		return this.finalize(), this._$Eh && [...this._$Eh.keys()];
 	}
-	static createProperty(e, t = at) {
+	static createProperty(e, t = tt) {
 		if (t.state && (t.attribute = !1), this._$Ei(), this.prototype.hasOwnProperty(e) && ((t = Object.create(t)).wrapped = !0), this.elementProperties.set(e, t), !t.noAccessor) {
 			let n = Symbol(), r = this.getPropertyDescriptor(e, n, t);
-			r !== void 0 && se(this.prototype, e, r);
+			r !== void 0 && ne(this.prototype, e, r);
 		}
 	}
 	static getPropertyDescriptor(e, t, n) {
-		let { get: r, set: i } = ce(this.prototype, e) ?? {
+		let { get: r, set: i } = re(this.prototype, e) ?? {
 			get() {
 				return this[t];
 			},
@@ -191,17 +195,17 @@ var y = class extends HTMLElement {
 		};
 	}
 	static getPropertyOptions(e) {
-		return this.elementProperties.get(e) ?? at;
+		return this.elementProperties.get(e) ?? tt;
 	}
 	static _$Ei() {
-		if (this.hasOwnProperty(_("elementProperties"))) return;
-		let e = de(this);
+		if (this.hasOwnProperty(C("elementProperties"))) return;
+		let e = oe(this);
 		e.finalize(), e.l !== void 0 && (this.l = [...e.l]), this.elementProperties = new Map(e.elementProperties);
 	}
 	static finalize() {
-		if (this.hasOwnProperty(_("finalized"))) return;
-		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(_("properties"))) {
-			let e = this.properties, t = [...le(e), ...ue(e)];
+		if (this.hasOwnProperty(C("finalized"))) return;
+		if (this.finalized = !0, this._$Ei(), this.hasOwnProperty(C("properties"))) {
+			let e = this.properties, t = [...ie(e), ...ae(e)];
 			for (let n of t) this.createProperty(n, e[n]);
 		}
 		let e = this[Symbol.metadata];
@@ -220,8 +224,8 @@ var y = class extends HTMLElement {
 		let t = [];
 		if (Array.isArray(e)) {
 			let n = new Set(e.flat(1 / 0).reverse());
-			for (let e of n) t.unshift(ae(e));
-		} else e !== void 0 && t.push(ae(e));
+			for (let e of n) t.unshift(S(e));
+		} else e !== void 0 && t.push(S(e));
 		return t;
 	}
 	static _$Eu(e, t) {
@@ -247,7 +251,7 @@ var y = class extends HTMLElement {
 	}
 	createRenderRoot() {
 		let e = this.shadowRoot ?? this.attachShadow(this.constructor.shadowRootOptions);
-		return ie(e, this.constructor.elementStyles), e;
+		return x(e, this.constructor.elementStyles), e;
 	}
 	connectedCallback() {
 		this.renderRoot ??= this.createRenderRoot(), this.enableUpdating(!0), this._$EO?.forEach((e) => e.hostConnected?.());
@@ -262,14 +266,14 @@ var y = class extends HTMLElement {
 	_$ET(e, t) {
 		let n = this.constructor.elementProperties.get(e), r = this.constructor._$Eu(e, n);
 		if (r !== void 0 && !0 === n.reflect) {
-			let i = (n.converter?.toAttribute === void 0 ? v : n.converter).toAttribute(t, n.type);
+			let i = (n.converter?.toAttribute === void 0 ? de : n.converter).toAttribute(t, n.type);
 			this._$Em = e, i == null ? this.removeAttribute(r) : this.setAttribute(r, i), this._$Em = null;
 		}
 	}
 	_$AK(e, t) {
 		let n = this.constructor, r = n._$Eh.get(e);
 		if (r !== void 0 && this._$Em !== r) {
-			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? v : e.converter;
+			let e = n.getPropertyOptions(r), i = typeof e.converter == "function" ? { fromAttribute: e.converter } : e.converter?.fromAttribute === void 0 ? de : e.converter;
 			this._$Em = r;
 			let a = i.fromAttribute(t, e.type);
 			this[r] = a ?? this._$Ej?.get(r) ?? a, this._$Em = null;
@@ -278,7 +282,7 @@ var y = class extends HTMLElement {
 	requestUpdate(e, t, n, r = !1, i) {
 		if (e !== void 0) {
 			let a = this.constructor;
-			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? it)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
+			if (!1 === r && (i = this[e]), n ??= a.getPropertyOptions(e), !((n.hasChanged ?? et)(i, t) || n.useDefault && n.reflect && i === this._$Ej?.get(e) && !this.hasAttribute(a._$Eu(e, n)))) return;
 			this.C(e, t, n);
 		}
 		!1 === this.isUpdatePending && (this._$ES = this._$EP());
@@ -342,89 +346,89 @@ var y = class extends HTMLElement {
 	updated(e) {}
 	firstUpdated(e) {}
 };
-y.elementStyles = [], y.shadowRootOptions = { mode: "open" }, y[_("elementProperties")] = /* @__PURE__ */ new Map(), y[_("finalized")] = /* @__PURE__ */ new Map(), rt?.({ ReactiveElement: y }), (n.reactiveElementVersions ??= []).push("2.1.2");
+w.elementStyles = [], w.shadowRootOptions = { mode: "open" }, w[C("elementProperties")] = /* @__PURE__ */ new Map(), w[C("finalized")] = /* @__PURE__ */ new Map(), ue?.({ ReactiveElement: w }), (n.reactiveElementVersions ??= []).push("2.1.2");
 // node_modules/lit-html/lit-html.js
-var b = globalThis, ot = (e) => e, x = b.trustedTypes, st = x ? x.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, S = "$lit$", C = `lit$${Math.random().toFixed(9).slice(2)}$`, w = "?" + C, ct = `<${w}>`, T = document, E = () => T.createComment(""), D = (e) => e === null || typeof e != "object" && typeof e != "function", O = Array.isArray, lt = (e) => O(e) || typeof e?.[Symbol.iterator] == "function", k = "[ 	\n\f\r]", A = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ut = /-->/g, dt = />/g, j = RegExp(`>|${k}(?:([^\\s"'>=/]+)(${k}*=${k}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`, "g"), en = /'/g, tn = /"/g, nn = /^(?:script|style|textarea|title)$/i, rn = (e) => (t, ...n) => ({
+var T = globalThis, nt = (e) => e, E = T.trustedTypes, rt = E ? E.createPolicy("lit-html", { createHTML: (e) => e }) : void 0, D = "$lit$", O = `lit$${Math.random().toFixed(9).slice(2)}$`, k = "?" + O, it = `<${k}>`, A = document, j = () => A.createComment(""), M = (e) => e === null || typeof e != "object" && typeof e != "function", N = Array.isArray, at = (e) => N(e) || typeof e?.[Symbol.iterator] == "function", P = "[ 	\n\f\r]", F = /<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g, ot = /-->/g, st = />/g, I = RegExp(`>|${P}(?:([^\\s"'>=/]+)(${P}*=${P}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`, "g"), ct = /'/g, lt = /"/g, ut = /^(?:script|style|textarea|title)$/i, dt = (e) => (t, ...n) => ({
 	_$litType$: e,
 	strings: t,
 	values: n
-}), M = rn(1), an = rn(2), N = Symbol.for("lit-noChange"), P = Symbol.for("lit-nothing"), on = /* @__PURE__ */ new WeakMap(), F = T.createTreeWalker(T, 129);
-function sn(e, t) {
-	if (!O(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
-	return st === void 0 ? t : st.createHTML(t);
+}), L = dt(1), en = dt(2), R = Symbol.for("lit-noChange"), z = Symbol.for("lit-nothing"), tn = /* @__PURE__ */ new WeakMap(), B = A.createTreeWalker(A, 129);
+function nn(e, t) {
+	if (!N(e) || !e.hasOwnProperty("raw")) throw Error("invalid template strings array");
+	return rt === void 0 ? t : rt.createHTML(t);
 }
-var I = (e, t) => {
-	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = A;
+var rn = (e, t) => {
+	let n = e.length - 1, r = [], i, a = t === 2 ? "<svg>" : t === 3 ? "<math>" : "", o = F;
 	for (let t = 0; t < n; t++) {
 		let n = e[t], s, c, l = -1, u = 0;
-		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === A ? c[1] === "!--" ? o = ut : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = j) : (nn.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = j) : o = dt : o === j ? c[0] === ">" ? (o = i ?? A, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? j : c[3] === "\"" ? tn : en) : o === tn || o === en ? o = j : o === ut || o === dt ? o = A : (o = j, i = void 0);
-		let d = o === j && e[t + 1].startsWith("/>") ? " " : "";
-		a += o === A ? n + ct : l >= 0 ? (r.push(s), n.slice(0, l) + S + n.slice(l) + C + d) : n + C + (l === -2 ? t : d);
+		for (; u < n.length && (o.lastIndex = u, (c = o.exec(n)) !== null);) u = o.lastIndex, o === F ? c[1] === "!--" ? o = ot : c[1] === void 0 ? c[2] === void 0 ? c[3] !== void 0 && (o = I) : (ut.test(c[2]) && (i = RegExp("</" + c[2], "g")), o = I) : o = st : o === I ? c[0] === ">" ? (o = i ?? F, l = -1) : c[1] === void 0 ? l = -2 : (l = o.lastIndex - c[2].length, s = c[1], o = c[3] === void 0 ? I : c[3] === "\"" ? lt : ct) : o === lt || o === ct ? o = I : o === ot || o === st ? o = F : (o = I, i = void 0);
+		let d = o === I && e[t + 1].startsWith("/>") ? " " : "";
+		a += o === F ? n + it : l >= 0 ? (r.push(s), n.slice(0, l) + D + n.slice(l) + O + d) : n + O + (l === -2 ? t : d);
 	}
-	return [sn(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
-}, L = class e {
+	return [nn(e, a + (e[n] || "<?>") + (t === 2 ? "</svg>" : t === 3 ? "</math>" : "")), r];
+}, V = class e {
 	constructor({ strings: t, _$litType$: n }, r) {
 		let i;
 		this.parts = [];
-		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = I(t, n);
-		if (this.el = e.createElement(l, r), F.currentNode = this.el.content, n === 2 || n === 3) {
+		let a = 0, o = 0, s = t.length - 1, c = this.parts, [l, u] = rn(t, n);
+		if (this.el = e.createElement(l, r), B.currentNode = this.el.content, n === 2 || n === 3) {
 			let e = this.el.content.firstChild;
 			e.replaceWith(...e.childNodes);
 		}
-		for (; (i = F.nextNode()) !== null && c.length < s;) {
+		for (; (i = B.nextNode()) !== null && c.length < s;) {
 			if (i.nodeType === 1) {
-				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(S)) {
-					let t = u[o++], n = i.getAttribute(e).split(C), r = /([.?@])?(.*)/.exec(t);
+				if (i.hasAttributes()) for (let e of i.getAttributeNames()) if (e.endsWith(D)) {
+					let t = u[o++], n = i.getAttribute(e).split(O), r = /([.?@])?(.*)/.exec(t);
 					c.push({
 						type: 1,
 						index: a,
 						name: r[2],
 						strings: n,
-						ctor: r[1] === "." ? ln : r[1] === "?" ? un : r[1] === "@" ? dn : B
+						ctor: r[1] === "." ? on : r[1] === "?" ? sn : r[1] === "@" ? cn : W
 					}), i.removeAttribute(e);
-				} else e.startsWith(C) && (c.push({
+				} else e.startsWith(O) && (c.push({
 					type: 6,
 					index: a
 				}), i.removeAttribute(e));
-				if (nn.test(i.tagName)) {
-					let e = i.textContent.split(C), t = e.length - 1;
+				if (ut.test(i.tagName)) {
+					let e = i.textContent.split(O), t = e.length - 1;
 					if (t > 0) {
-						i.textContent = x ? x.emptyScript : "";
-						for (let n = 0; n < t; n++) i.append(e[n], E()), F.nextNode(), c.push({
+						i.textContent = E ? E.emptyScript : "";
+						for (let n = 0; n < t; n++) i.append(e[n], j()), B.nextNode(), c.push({
 							type: 2,
 							index: ++a
 						});
-						i.append(e[t], E());
+						i.append(e[t], j());
 					}
 				}
 			} else if (i.nodeType === 8) {
-				if (i.data === w) c.push({
+				if (i.data === k) c.push({
 					type: 2,
 					index: a
 				});
 				else {
 					let e = -1;
-					for (; (e = i.data.indexOf(C, e + 1)) !== -1;) c.push({
+					for (; (e = i.data.indexOf(O, e + 1)) !== -1;) c.push({
 						type: 7,
 						index: a
-					}), e += C.length - 1;
+					}), e += O.length - 1;
 				}
 			}
 			a++;
 		}
 	}
 	static createElement(e, t) {
-		let n = T.createElement("template");
+		let n = A.createElement("template");
 		return n.innerHTML = e, n;
 	}
 };
-function R(e, t, n = e, r) {
-	if (t === N) return t;
-	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = D(t) ? void 0 : t._$litDirective$;
-	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = R(e, i._$AS(e, t.values), i, r)), t;
+function H(e, t, n = e, r) {
+	if (t === R) return t;
+	let i = r === void 0 ? n._$Cl : n._$Co?.[r], a = M(t) ? void 0 : t._$litDirective$;
+	return i?.constructor !== a && (i?._$AO?.(!1), a === void 0 ? i = void 0 : (i = new a(e))._$AT(e, n, r), r === void 0 ? n._$Cl = i : (n._$Co ??= [])[r] = i), i !== void 0 && (t = H(e, i._$AS(e, t.values), i, r)), t;
 }
-var cn = class {
+var an = class {
 	constructor(e, t) {
 		this._$AV = [], this._$AN = void 0, this._$AD = e, this._$AM = t;
 	}
@@ -435,28 +439,28 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	u(e) {
-		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? T).importNode(t, !0);
-		F.currentNode = r;
-		let i = F.nextNode(), a = 0, o = 0, s = n[0];
+		let { el: { content: t }, parts: n } = this._$AD, r = (e?.creationScope ?? A).importNode(t, !0);
+		B.currentNode = r;
+		let i = B.nextNode(), a = 0, o = 0, s = n[0];
 		for (; s !== void 0;) {
 			if (a === s.index) {
 				let t;
-				s.type === 2 ? t = new z(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new er(i, this, e)), this._$AV.push(t), s = n[++o];
+				s.type === 2 ? t = new U(i, i.nextSibling, this, e) : s.type === 1 ? t = new s.ctor(i, s.name, s.strings, this, e) : s.type === 6 && (t = new ln(i, this, e)), this._$AV.push(t), s = n[++o];
 			}
-			a !== s?.index && (i = F.nextNode(), a++);
+			a !== s?.index && (i = B.nextNode(), a++);
 		}
-		return F.currentNode = T, r;
+		return B.currentNode = A, r;
 	}
 	p(e) {
 		let t = 0;
 		for (let n of this._$AV) n !== void 0 && (n.strings === void 0 ? n._$AI(e[t]) : (n._$AI(e, n, t), t += n.strings.length - 2)), t++;
 	}
-}, z = class e {
+}, U = class e {
 	get _$AU() {
 		return this._$AM?._$AU ?? this._$Cv;
 	}
 	constructor(e, t, n, r) {
-		this.type = 2, this._$AH = P, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
+		this.type = 2, this._$AH = z, this._$AN = void 0, this._$AA = e, this._$AB = t, this._$AM = n, this.options = r, this._$Cv = r?.isConnected ?? !0;
 	}
 	get parentNode() {
 		let e = this._$AA.parentNode, t = this._$AM;
@@ -469,7 +473,7 @@ var cn = class {
 		return this._$AB;
 	}
 	_$AI(e, t = this) {
-		e = R(this, e, t), D(e) ? e === P || e == null || e === "" ? (this._$AH !== P && this._$AR(), this._$AH = P) : e !== this._$AH && e !== N && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? lt(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
+		e = H(this, e, t), M(e) ? e === z || e == null || e === "" ? (this._$AH !== z && this._$AR(), this._$AH = z) : e !== this._$AH && e !== R && this._(e) : e._$litType$ === void 0 ? e.nodeType === void 0 ? at(e) ? this.k(e) : this._(e) : this.T(e) : this.$(e);
 	}
 	O(e) {
 		return this._$AA.parentNode.insertBefore(e, this._$AB);
@@ -478,36 +482,36 @@ var cn = class {
 		this._$AH !== e && (this._$AR(), this._$AH = this.O(e));
 	}
 	_(e) {
-		this._$AH !== P && D(this._$AH) ? this._$AA.nextSibling.data = e : this.T(T.createTextNode(e)), this._$AH = e;
+		this._$AH !== z && M(this._$AH) ? this._$AA.nextSibling.data = e : this.T(A.createTextNode(e)), this._$AH = e;
 	}
 	$(e) {
-		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = L.createElement(sn(n.h, n.h[0]), this.options)), n);
+		let { values: t, _$litType$: n } = e, r = typeof n == "number" ? this._$AC(e) : (n.el === void 0 && (n.el = V.createElement(nn(n.h, n.h[0]), this.options)), n);
 		if (this._$AH?._$AD === r) this._$AH.p(t);
 		else {
-			let e = new cn(r, this), n = e.u(this.options);
+			let e = new an(r, this), n = e.u(this.options);
 			e.p(t), this.T(n), this._$AH = e;
 		}
 	}
 	_$AC(e) {
-		let t = on.get(e.strings);
-		return t === void 0 && on.set(e.strings, t = new L(e)), t;
+		let t = tn.get(e.strings);
+		return t === void 0 && tn.set(e.strings, t = new V(e)), t;
 	}
 	k(t) {
-		O(this._$AH) || (this._$AH = [], this._$AR());
+		N(this._$AH) || (this._$AH = [], this._$AR());
 		let n = this._$AH, r, i = 0;
-		for (let a of t) i === n.length ? n.push(r = new e(this.O(E()), this.O(E()), this, this.options)) : r = n[i], r._$AI(a), i++;
+		for (let a of t) i === n.length ? n.push(r = new e(this.O(j()), this.O(j()), this, this.options)) : r = n[i], r._$AI(a), i++;
 		i < n.length && (this._$AR(r && r._$AB.nextSibling, i), n.length = i);
 	}
 	_$AR(e = this._$AA.nextSibling, t) {
 		for (this._$AP?.(!1, !0, t); e !== this._$AB;) {
-			let t = ot(e).nextSibling;
-			ot(e).remove(), e = t;
+			let t = nt(e).nextSibling;
+			nt(e).remove(), e = t;
 		}
 	}
 	setConnected(e) {
 		this._$AM === void 0 && (this._$Cv = e, this._$AP?.(e));
 	}
-}, B = class {
+}, W = class {
 	get tagName() {
 		return this.element.tagName;
 	}
@@ -515,47 +519,47 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	constructor(e, t, n, r, i) {
-		this.type = 1, this._$AH = P, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = P;
+		this.type = 1, this._$AH = z, this._$AN = void 0, this.element = e, this.name = t, this._$AM = r, this.options = i, n.length > 2 || n[0] !== "" || n[1] !== "" ? (this._$AH = Array(n.length - 1).fill(/* @__PURE__ */ new String()), this.strings = n) : this._$AH = z;
 	}
 	_$AI(e, t = this, n, r) {
 		let i = this.strings, a = !1;
-		if (i === void 0) e = R(this, e, t, 0), (a = !D(e) || e !== this._$AH && e !== N) && (this._$AH = e);
+		if (i === void 0) e = H(this, e, t, 0), (a = !M(e) || e !== this._$AH && e !== R) && (this._$AH = e);
 		else {
 			let r = e, o, s;
-			for (e = i[0], o = 0; o < i.length - 1; o++) (s = R(this, r[n + o], t, o)) === N && (s = this._$AH[o]), a ||= !D(s) || s !== this._$AH[o], s === P ? e = P : e !== P && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
+			for (e = i[0], o = 0; o < i.length - 1; o++) (s = H(this, r[n + o], t, o)) === R && (s = this._$AH[o]), a ||= !M(s) || s !== this._$AH[o], s === z ? e = z : e !== z && (e += (s ?? "") + i[o + 1]), this._$AH[o] = s;
 		}
 		a && !r && this.j(e);
 	}
 	j(e) {
-		e === P ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
+		e === z ? this.element.removeAttribute(this.name) : this.element.setAttribute(this.name, e ?? "");
 	}
-}, ln = class extends B {
+}, on = class extends W {
 	constructor() {
 		super(...arguments), this.type = 3;
 	}
 	j(e) {
-		this.element[this.name] = e === P ? void 0 : e;
+		this.element[this.name] = e === z ? void 0 : e;
 	}
-}, un = class extends B {
+}, sn = class extends W {
 	constructor() {
 		super(...arguments), this.type = 4;
 	}
 	j(e) {
-		this.element.toggleAttribute(this.name, !!e && e !== P);
+		this.element.toggleAttribute(this.name, !!e && e !== z);
 	}
-}, dn = class extends B {
+}, cn = class extends W {
 	constructor(e, t, n, r, i) {
 		super(e, t, n, r, i), this.type = 5;
 	}
 	_$AI(e, t = this) {
-		if ((e = R(this, e, t, 0) ?? P) === N) return;
-		let n = this._$AH, r = e === P && n !== P || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== P && (n === P || r);
+		if ((e = H(this, e, t, 0) ?? z) === R) return;
+		let n = this._$AH, r = e === z && n !== z || e.capture !== n.capture || e.once !== n.once || e.passive !== n.passive, i = e !== z && (n === z || r);
 		r && this.element.removeEventListener(this.name, this, n), i && this.element.addEventListener(this.name, this, e), this._$AH = e;
 	}
 	handleEvent(e) {
 		typeof this._$AH == "function" ? this._$AH.call(this.options?.host ?? this.element, e) : this._$AH.handleEvent(e);
 	}
-}, er = class {
+}, ln = class {
 	constructor(e, t, n) {
 		this.element = e, this.type = 6, this._$AN = void 0, this._$AM = t, this.options = n;
 	}
@@ -563,35 +567,35 @@ var cn = class {
 		return this._$AM._$AU;
 	}
 	_$AI(e) {
-		R(this, e);
+		H(this, e);
 	}
-}, tr = {
-	M: S,
-	P: C,
-	A: w,
+}, un = {
+	M: D,
+	P: O,
+	A: k,
 	C: 1,
-	L: I,
-	R: cn,
-	D: lt,
-	V: R,
-	I: z,
-	H: B,
-	N: un,
-	U: dn,
-	B: ln,
-	F: er
+	L: rn,
+	R: an,
+	D: at,
+	V: H,
+	I: U,
+	H: W,
+	N: sn,
+	U: cn,
+	B: on,
+	F: ln
 };
-(0, b.litHtmlPolyfillSupport)?.(L, z), (b.litHtmlVersions ??= []).push("3.3.3");
-var nr = (e, t, n) => {
+(0, T.litHtmlPolyfillSupport)?.(V, U), (T.litHtmlVersions ??= []).push("3.3.3");
+var dn = (e, t, n) => {
 	let r = n?.renderBefore ?? t, i = r._$litPart$;
 	if (i === void 0) {
 		let e = n?.renderBefore ?? null;
-		r._$litPart$ = i = new z(t.insertBefore(E(), e), e, void 0, n ?? {});
+		r._$litPart$ = i = new U(t.insertBefore(j(), e), e, void 0, n ?? {});
 	}
 	return i._$AI(e), i;
 }, 
 // node_modules/lit-element/lit-element.js
-V = globalThis, H = class extends y {
+G = globalThis, K = class extends w {
 	constructor() {
 		super(...arguments), this.renderOptions = { host: this }, this._$Do = void 0;
 	}
@@ -601,7 +605,7 @@ V = globalThis, H = class extends y {
 	}
 	update(e) {
 		let t = this.render();
-		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = nr(t, this.renderRoot, this.renderOptions);
+		this.hasUpdated || (this.renderOptions.isConnected = this.isConnected), super.update(e), this._$Do = dn(t, this.renderRoot, this.renderOptions);
 	}
 	connectedCallback() {
 		super.connectedCallback(), this._$Do?.setConnected(!0);
@@ -610,19 +614,22 @@ V = globalThis, H = class extends y {
 		super.disconnectedCallback(), this._$Do?.setConnected(!1);
 	}
 	render() {
-		return N;
+		return R;
 	}
 };
-H._$litElement$ = !0, H.finalized = !0, V.litElementHydrateSupport?.({ LitElement: H }), (0, V.litElementPolyfillSupport)?.({ LitElement: H }), (V.litElementVersions ??= []).push("4.2.2");
+K._$litElement$ = !0, K.finalized = !0, G.litElementHydrateSupport?.({ LitElement: K }), (0, G.litElementPolyfillSupport)?.({ LitElement: K }), (G.litElementVersions ??= []).push("4.2.2");
 // node_modules/lit-html/directive.js
-var rr = {
+var q = {
 	ATTRIBUTE: 1,
 	CHILD: 2,
 	PROPERTY: 3,
 	BOOLEAN_ATTRIBUTE: 4,
 	EVENT: 5,
 	ELEMENT: 6
-}, ir = class {
+}, er = (e) => (...t) => ({
+	_$litDirective$: e,
+	values: t
+}), tr = class {
 	constructor(e) {}
 	get _$AU() {
 		return this._$AM._$AU;
@@ -638,9 +645,9 @@ var rr = {
 	}
 }, 
 // node_modules/lit-html/directive-helpers.js
-{ I: ar } = tr, or = (e) => e, sr = () => document.createComment(""), U = (e, t, n) => {
+{ I: nr } = un, rr = (e) => e, ir = () => document.createComment(""), J = (e, t, n) => {
 	let r = e._$AA.parentNode, i = t === void 0 ? e._$AB : t._$AA;
-	if (n === void 0) n = new ar(r.insertBefore(sr(), i), r.insertBefore(sr(), i), e, e.options);
+	if (n === void 0) n = new nr(r.insertBefore(ir(), i), r.insertBefore(ir(), i), e, e.options);
 	else {
 		let t = n._$AB.nextSibling, a = n._$AM, o = a !== e;
 		if (o) {
@@ -650,26 +657,23 @@ var rr = {
 		if (t !== i || o) {
 			let e = n._$AA;
 			for (; e !== t;) {
-				let t = or(e).nextSibling;
-				or(r).insertBefore(e, i), e = t;
+				let t = rr(e).nextSibling;
+				rr(r).insertBefore(e, i), e = t;
 			}
 		}
 	}
 	return n;
-}, W = (e, t, n = e) => (e._$AI(t, n), e), cr = {}, lr = (e, t = cr) => e._$AH = t, G = (e) => {
+}, Y = (e, t, n = e) => (e._$AI(t, n), e), ar = {}, or = (e, t = ar) => e._$AH = t, X = (e) => {
 	e._$AR(), e._$AA.remove();
 }, 
 // node_modules/lit-html/directives/repeat.js
-ur = (e, t, n) => {
+sr = (e, t, n) => {
 	let r = /* @__PURE__ */ new Map();
 	for (let i = t; i <= n; i++) r.set(e[i], i);
 	return r;
-}, dr = ((e) => (...t) => ({
-	_$litDirective$: e,
-	values: t
-}))(class extends ir {
+}, cr = er(class extends tr {
 	constructor(e) {
-		if (super(e), e.type !== rr.CHILD) throw Error("repeat() can only be used in text expressions");
+		if (super(e), e.type !== q.CHILD) throw Error("repeat() can only be used in text expressions");
 	}
 	dt(e, t, n) {
 		let r;
@@ -690,33 +694,33 @@ ur = (e, t, n) => {
 		let s = this.ut ??= [], c = [], l, u, d = 0, f = i.length - 1, p = 0, m = a.length - 1;
 		for (; d <= f && p <= m;) if (i[d] === null) d++;
 		else if (i[f] === null) f--;
-		else if (s[d] === o[p]) c[p] = W(i[d], a[p]), d++, p++;
-		else if (s[f] === o[m]) c[m] = W(i[f], a[m]), f--, m--;
-		else if (s[d] === o[m]) c[m] = W(i[d], a[m]), U(e, c[m + 1], i[d]), d++, m--;
-		else if (s[f] === o[p]) c[p] = W(i[f], a[p]), U(e, i[d], i[f]), f--, p++;
-		else if (l === void 0 && (l = ur(o, p, m), u = ur(s, d, f)), l.has(s[d])) {
+		else if (s[d] === o[p]) c[p] = Y(i[d], a[p]), d++, p++;
+		else if (s[f] === o[m]) c[m] = Y(i[f], a[m]), f--, m--;
+		else if (s[d] === o[m]) c[m] = Y(i[d], a[m]), J(e, c[m + 1], i[d]), d++, m--;
+		else if (s[f] === o[p]) c[p] = Y(i[f], a[p]), J(e, i[d], i[f]), f--, p++;
+		else if (l === void 0 && (l = sr(o, p, m), u = sr(s, d, f)), l.has(s[d])) {
 			if (l.has(s[f])) {
 				let t = u.get(o[p]), n = t === void 0 ? null : i[t];
 				if (n === null) {
-					let t = U(e, i[d]);
-					W(t, a[p]), c[p] = t;
-				} else c[p] = W(n, a[p]), U(e, i[d], n), i[t] = null;
+					let t = J(e, i[d]);
+					Y(t, a[p]), c[p] = t;
+				} else c[p] = Y(n, a[p]), J(e, i[d], n), i[t] = null;
 				p++;
-			} else G(i[f]), f--;
-		} else G(i[d]), d++;
+			} else X(i[f]), f--;
+		} else X(i[d]), d++;
 		for (; p <= m;) {
-			let t = U(e, c[m + 1]);
-			W(t, a[p]), c[p++] = t;
+			let t = J(e, c[m + 1]);
+			Y(t, a[p]), c[p++] = t;
 		}
 		for (; d <= f;) {
 			let e = i[d++];
-			e !== null && G(e);
+			e !== null && X(e);
 		}
-		return this.ut = o, lr(e, c), N;
+		return this.ut = o, or(e, c), R;
 	}
 }), 
 // src/styles.ts
-K = t`
+Z = t`
   :host {
     display: block;
     height: 100%;
@@ -801,7 +805,7 @@ K = t`
       transform: none;
     }
   }
-`, q = t`
+`, Q = t`
   /* Vidro no estilo iOS: mais desfoque e saturação, cantos contínuos e
      um brilho especular na borda superior. */
   .tile {
@@ -932,18 +936,18 @@ K = t`
   }
 `, 
 // src/cards/glass-camera.ts
-J, ei = 1e4, ti = 3e4, ni = "webrtc,mse,hls,mjpeg", ri = {
+lr, ur = 1e4, dr = 3e4, ei = "webrtc,mse,hls,mjpeg", ti = {
 	speed: .5,
 	duration: .5
-}, ii = "/media/cameras", ai = 30, oi = 5e3, si = 2, ci = "webrtc-camera", li = {
+}, ni = "/media/cameras", ri = 30, ii = 5e3, ai = 2, oi = "webrtc-camera", si = {
 	entity: "Câmera",
 	name: "Nome",
 	show_state: "Mostrar estado"
 };
-function ui(e, t, n, r) {
+function ci(e, t, n, r) {
 	e.width = n, e.height = r, e.getContext("2d")?.drawImage(t, 0, 0, n, r);
 }
-var di = [
+var li = [
 	{
 		cls: "up",
 		label: "Mover para cima",
@@ -964,24 +968,24 @@ var di = [
 		label: "Mover para baixo",
 		data: { tilt: "DOWN" }
 	}
-], Y = (e) => !!e && typeof e == "object" && !Array.isArray(e), ea = {
+], $ = (e) => !!e && typeof e == "object" && !Array.isArray(e), ui = {
 	tap: { action: "live" },
 	hold: { action: "more-info" }
 };
-function ta(e, t) {
+function di(e, t) {
 	if (t != null) {
-		if (!Y(t) || typeof t.action != "string" || !t.action) throw Error(`glass-camera: "${e}" deve conter "action", como "navigate".`);
+		if (!$(t) || typeof t.action != "string" || !t.action) throw Error(`glass-camera: "${e}" deve conter "action", como "navigate".`);
 		if (t.entity !== void 0 && !i(t.entity)) throw Error(`glass-camera: "${e}.entity" deve ter o formato dominio.nome.`);
 		if (t.action === "toggle" && !t.entity) throw Error(`glass-camera: "${e}" com "toggle" precisa de "entity", como switch.portao.`);
 		if (t.action === "navigate" && typeof t.navigation_path != "string") throw Error(`glass-camera: "${e}" com "navigate" precisa de "navigation_path".`);
 	}
 }
-var na = 520, ra = "cubic-bezier(0.22, 1, 0.36, 1)";
-function ia(e, t = /* @__PURE__ */ new Date()) {
+var ea = 520, ta = "cubic-bezier(0.22, 1, 0.36, 1)";
+function na(e, t = /* @__PURE__ */ new Date()) {
 	let n = (e) => String(e).padStart(2, "0"), r = `${t.getFullYear()}${n(t.getMonth() + 1)}${n(t.getDate())}`, i = `${n(t.getHours())}${n(t.getMinutes())}${n(t.getSeconds())}`;
 	return `${e.split(".")[1]}_${r}_${i}`;
 }
-var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro desconhecido", Z = (e) => e.stopPropagation(), aa = class extends H {
+var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desconhecido", ia = (e) => e.stopPropagation(), aa = class extends K {
 	static getStubConfig(e, t = [], n = []) {
 		return {
 			entity: [...t, ...n].find((e) => a(e) === "camera") ?? "",
@@ -1005,7 +1009,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 					selector: { boolean: {} }
 				}
 			],
-			computeLabel: (e) => li[e.name]
+			computeLabel: (e) => si[e.name]
 		};
 	}
 	constructor() {
@@ -1019,22 +1023,22 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 			n ? n.onfinish = () => t.close() : t.close();
 		}, this._handleDialogClose = () => {
 			this._closeLive(), this._refreshIfStale();
-		}, this._frames = [], this._open = !1, this._busy = !1, this._recording = !1, this._press = f({
+		}, this._frames = [], this._open = !1, this._busy = !1, this._recording = !1, this._press = p({
 			onTap: () => this._runAction("tap"),
 			onHold: () => this._runAction("hold")
 		});
 	}
 	setConfig(e) {
-		if (!Y(e)) throw Error("glass-camera: configuração inválida.");
+		if (!$(e)) throw Error("glass-camera: configuração inválida.");
 		let { entity: t, live: n, ptz: r } = e;
 		if (!t) throw Error("glass-camera: a opção \"entity\" é obrigatória.");
 		if (!i(t) || a(t) !== "camera") throw Error(`glass-camera: "entity" deve ter o formato camera.nome (recebido: ${String(t)}).`);
 		if (n != null) {
-			if (!Y(n)) throw Error("glass-camera: \"live\" deve conter as opções \"mode\" e \"muted\".");
+			if (!$(n)) throw Error("glass-camera: \"live\" deve conter as opções \"mode\" e \"muted\".");
 			if (n.mode !== void 0 && (typeof n.mode != "string" || !n.mode.trim())) throw Error("glass-camera: \"live.mode\" deve ser um texto, como \"webrtc,mse\".");
 		}
 		if (r != null && typeof r != "boolean") {
-			if (!Y(r)) throw Error("glass-camera: \"ptz\" deve ser false ou conter \"speed\" e \"duration\".");
+			if (!$(r)) throw Error("glass-camera: \"ptz\" deve ser false ou conter \"speed\" e \"duration\".");
 			for (let e of ["speed", "duration"]) {
 				let t = r[e];
 				if (t !== void 0 && (typeof t != "number" || !(t > 0 && t <= 1))) throw Error(`glass-camera: "ptz.${e}" deve ser um número maior que 0 e até 1.`);
@@ -1042,13 +1046,13 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		}
 		let { motion: o, privacy: s, record: c, media_path: l } = e;
 		if (o != null && o !== !1 && !(Array.isArray(o) ? o : [o]).every(i)) throw Error("glass-camera: \"motion\" deve ser false, um sensor ou uma lista de sensores.");
-		if (s != null && (!i(s) || !p.has(a(s)))) throw Error("glass-camera: \"privacy\" deve ser um interruptor, como switch.nome.");
-		if (Y(c) && c.duration !== void 0) {
+		if (s != null && (!i(s) || !m.has(a(s)))) throw Error("glass-camera: \"privacy\" deve ser um interruptor, como switch.nome.");
+		if ($(c) && c.duration !== void 0) {
 			let { duration: e } = c;
 			if (typeof e != "number" || !(e >= 1 && e <= 3600)) throw Error("glass-camera: \"record.duration\" deve ser de 1 a 3600 segundos.");
 		}
 		if (l != null && (typeof l != "string" || !/^\/[\w\-./ ]+$/.test(l))) throw Error("glass-camera: \"media_path\" deve ser uma pasta, como /media/cameras.");
-		ta("tap_action", e.tap_action), ta("hold_action", e.hold_action), this._config && this._config.entity !== t && (this._frames = [], this._lastRefresh = 0), this._closeLive(), this._config = { ...e };
+		di("tap_action", e.tap_action), di("hold_action", e.hold_action), this._config && this._config.entity !== t && (this._frames = [], this._lastRefresh = 0), this._closeLive(), this._config = { ...e };
 	}
 	getCardSize() {
 		return 2;
@@ -1062,7 +1066,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		};
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._timer = setInterval(() => this._refresh(), ei), document.addEventListener("visibilitychange", this._refreshIfStale), typeof IntersectionObserver < "u" && (this._observer = new IntersectionObserver((e) => {
+		super.connectedCallback(), this._timer = setInterval(() => this._refresh(), ur), document.addEventListener("visibilitychange", this._refreshIfStale), typeof IntersectionObserver < "u" && (this._observer = new IntersectionObserver((e) => {
 			this._inView = e[e.length - 1].isIntersecting, this._refreshIfStale();
 		}), this._observer.observe(this)), this._refreshIfStale();
 	}
@@ -1121,7 +1125,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 	_refresh() {
 		if (this._open || document.hidden || !this._inView || this._private || o(this._stateObj)) return;
 		let e = Date.now();
-		if (this._frames.some((t) => !t.ready && e - t.startedAt < ti)) return;
+		if (this._frames.some((t) => !t.ready && e - t.startedAt < dr)) return;
 		let t = this._snapshotUrl();
 		if (!t) return;
 		this._lastRefresh = e;
@@ -1133,7 +1137,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		}];
 	}
 	_frameLoaded(e, t) {
-		this._private || (this._glow ??= document.createElement("canvas"), ui(this._glow, t, 32, 18), this._frames = this._frames.map((t) => t.url === e ? {
+		this._private || (this._glow ??= document.createElement("canvas"), ci(this._glow, t, 32, 18), this._frames = this._frames.map((t) => t.url === e ? {
 			...t,
 			ready: !0
 		} : t));
@@ -1142,7 +1146,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		this._frames = this._frames.filter((t) => t.url !== e);
 	}
 	_action(e) {
-		return this._config?.[`${e}_action`] ?? ea[e];
+		return this._config?.[`${e}_action`] ?? ui[e];
 	}
 	_runAction(e) {
 		if (!this._config || !this._stateObj) return;
@@ -1153,7 +1157,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 			return;
 		}
 		let n = t.entity ?? this._config.entity;
-		t.action === "more-info" ? u(this, n) : l(this, "hass-action", {
+		t.action === "more-info" ? d(this, n) : u(this, "hass-action", {
 			config: {
 				entity: n,
 				[`${e}_action`]: t
@@ -1165,14 +1169,14 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		o(this._stateObj) ? this._openMoreInfo() : (this._player = this._private ? void 0 : this._createPlayer(), this._still = this._createStill(), this._closing = !1, this._open = !0);
 	}
 	_openMoreInfo() {
-		this._stateObj && this._config && u(this, this._config.entity);
+		this._stateObj && this._config && d(this, this._config.entity);
 	}
 	_createPlayer() {
-		if (!customElements.get(ci)) return;
-		let { entity: e, live: t } = this._config, n = document.createElement(ci);
+		if (!customElements.get(oi)) return;
+		let { entity: e, live: t } = this._config, n = document.createElement(oi);
 		return n.setConfig({
 			entity: e,
-			mode: t?.mode ?? ni,
+			mode: t?.mode ?? ei,
 			muted: t?.muted ?? !0,
 			ui: !0,
 			intersection: 0,
@@ -1183,7 +1187,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		let e = [...this.renderRoot.querySelectorAll(".snapshot.ready")].at(-1);
 		if (!e?.naturalWidth) return;
 		let t = document.createElement("canvas");
-		return t.className = "still animated", ui(t, e, e.naturalWidth, e.naturalHeight), t;
+		return t.className = "still animated", ci(t, e, e.naturalWidth, e.naturalHeight), t;
 	}
 	_morph(e, t) {
 		if (typeof e.animate != "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -1207,8 +1211,8 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 			transform: "none",
 			clipPath: "inset(-104px round 26px)"
 		}, c = t === "open", l = {
-			duration: c ? na : na * .7,
-			easing: ra,
+			duration: c ? ea : ea * .7,
+			easing: ta,
 			fill: c ? "none" : "forwards"
 		};
 		return e.animate([{ opacity: 0 }, { opacity: 1 }], {
@@ -1234,8 +1238,8 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 	_move(e) {
 		if (!this.hass || !this._config) return;
 		let { entity: t, ptz: n } = this._config, { speed: r, duration: i } = {
-			...ri,
-			...Y(n) ? n : {}
+			...ti,
+			...$(n) ? n : {}
 		};
 		this.hass.callService("onvif", "ptz", {
 			entity_id: t,
@@ -1249,13 +1253,13 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 		clearTimeout(this._noticeTimer), this._notice = {
 			text: e,
 			error: t
-		}, this._noticeTimer = setTimeout(() => this._notice = void 0, oi);
+		}, this._noticeTimer = setTimeout(() => this._notice = void 0, ii);
 	}
 	_mediaFile(e) {
-		let t = (this._config.media_path ?? ii).replace(/\/+$/, "");
+		let t = (this._config.media_path ?? ni).replace(/\/+$/, "");
 		return {
 			folder: t,
-			filename: `${t}/${ia(this._config.entity)}.${e}`
+			filename: `${t}/${na(this._config.entity)}.${e}`
 		};
 	}
 	async _takeSnapshot() {
@@ -1268,14 +1272,14 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 				filename: t
 			}), this._notify(`Foto salva em ${e}`);
 		} catch (e) {
-			this._notify(`A foto não foi salva: ${X(e)}`, !0);
+			this._notify(`A foto não foi salva: ${ra(e)}`, !0);
 		} finally {
 			this._busy = !1;
 		}
 	}
 	async _record() {
 		if (!this.hass || !this._config || this._recording) return;
-		let { entity: e, record: t } = this._config, n = Y(t) && t.duration || ai, { folder: r, filename: i } = this._mediaFile("mp4");
+		let { entity: e, record: t } = this._config, n = $(t) && t.duration || ri, { folder: r, filename: i } = this._mediaFile("mp4");
 		this._recording = !0, this._notify(`Gravando ${n} segundos`);
 		try {
 			await this.hass.callService("camera", "record", {
@@ -1284,7 +1288,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 				duration: n
 			}), this._notify(`Vídeo salvo em ${r}`);
 		} catch (e) {
-			this._notify(`A gravação falhou: ${X(e)}`, !0);
+			this._notify(`A gravação falhou: ${ra(e)}`, !0);
 		} finally {
 			this._recording = !1;
 		}
@@ -1292,15 +1296,15 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
 	async _togglePrivacy() {
 		let e = this._config?.privacy;
 		if (this.hass && e) try {
-			await d(this.hass, e);
+			await f(this.hass, e);
 		} catch (e) {
-			this._notify(`A privacidade não mudou: ${X(e)}`, !0);
+			this._notify(`A privacidade não mudou: ${ra(e)}`, !0);
 		}
 	}
 	_renderTools() {
-		let { snapshot: e, record: t, privacy: n } = this._config, r = this._private, i = Number(this._stateObj?.attributes?.supported_features ?? 0), a = t !== !1 && (i & si) !== 0, s = n ? this.hass?.states?.[n] : void 0, c = this._recording ? "Gravando" : "Gravar vídeo", l = s ? "Modo privacidade" : `Modo privacidade: ${n} não encontrado`;
-		return M`
-      ${e === !1 ? P : M`<button
+		let { snapshot: e, record: t, privacy: n } = this._config, r = this._private, i = Number(this._stateObj?.attributes?.supported_features ?? 0), a = t !== !1 && (i & ai) !== 0, s = n ? this.hass?.states?.[n] : void 0, c = this._recording ? "Gravando" : "Gravar vídeo", l = s ? "Modo privacidade" : `Modo privacidade: ${n} não encontrado`;
+		return L`
+      ${e === !1 ? z : L`<button
             type="button"
             class="snapshot-button"
             aria-label="Tirar foto"
@@ -1310,7 +1314,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
           >
             <ha-icon icon="mdi:camera"></ha-icon>
           </button>`}
-      ${a ? M`<button
+      ${a ? L`<button
             type="button"
             class="record-button ${this._recording ? "recording" : ""}"
             aria-label=${c}
@@ -1319,8 +1323,8 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
             @click=${this._record}
           >
             <ha-icon icon="mdi:record-circle-outline"></ha-icon>
-          </button>` : P}
-      ${n ? M`<button
+          </button>` : z}
+      ${n ? L`<button
             type="button"
             class="privacy-button ${r ? "on" : ""}"
             aria-label=${l}
@@ -1330,28 +1334,28 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
             @click=${this._togglePrivacy}
           >
             <ha-icon icon=${r ? "mdi:eye-off" : "mdi:eye"}></ha-icon>
-          </button>` : P}
+          </button>` : z}
     `;
 	}
 	_renderStage() {
-		return this._private ? M`<div class="missing private" role="img" aria-label="Modo privacidade ativado">
+		return this._private ? L`<div class="missing private" role="img" aria-label="Modo privacidade ativado">
         <ha-icon icon="mdi:eye-off"></ha-icon>
-      </div>` : this._player ? M`${this._still ?? P}${this._player}` : M`<p class="missing" role="alert">
+      </div>` : this._player ? L`${this._still ?? z}${this._player}` : L`<p class="missing" role="alert">
         O vídeo ao vivo precisa da integração WebRTC Camera (AlexxIT/WebRTC), que não foi
         encontrada.
       </p>`;
 	}
 	_renderLive(e) {
-		return M`
+		return L`
       <dialog
         tabindex="-1"
         aria-label="${e}: ao vivo"
         @close=${this._handleDialogClose}
         @cancel=${this._requestClose}
         @click=${this._handleDialogClick}
-        @touchstart=${Z}
-        @pointerdown=${Z}
-        @mousedown=${Z}
+        @touchstart=${ia}
+        @pointerdown=${ia}
+        @mousedown=${ia}
       >
         <div class="header">
           <span class="name">${e}</span>
@@ -1368,13 +1372,13 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
         <div class="body">
           <div class="stage">
             ${this._renderStage()}
-            ${this._motion && !this._private ? M`<span class="badge">Movimento</span>` : P}
+            ${this._motion && !this._private ? L`<span class="badge">Movimento</span>` : z}
             <span class="notice ${this._notice?.error ? "error" : ""}" role="status"
               >${this._notice?.text ?? ""}</span
             >
           </div>
-          ${this._showPtz && !this._private ? M`<div class="ptz animated" role="group" aria-label="Mover câmera">
-                ${di.map(({ cls: e, label: t, data: n }) => M`
+          ${this._showPtz && !this._private ? L`<div class="ptz animated" role="group" aria-label="Mover câmera">
+                ${li.map(({ cls: e, label: t, data: n }) => L`
                     <button
                       type="button"
                       class=${e}
@@ -1384,31 +1388,31 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
                       <ha-icon icon="mdi:chevron-${e}"></ha-icon>
                     </button>
                   `)}
-              </div>` : P}
+              </div>` : z}
         </div>
       </dialog>
     `;
 	}
 	render() {
-		if (!this._config || !this.hass) return P;
+		if (!this._config || !this.hass) return z;
 		let e = this._stateObj;
-		if (!e) return M`
+		if (!e) return L`
         <div class="glass warning" role="alert">
           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
           <span>Entidade não encontrada: ${this._config.entity}</span>
         </div>
       `;
-		let t = o(e), n = c(e, this._config), r = !t && this._private, i = !t && !r && this._motion, a = s(this.hass, e);
+		let t = o(e), n = l(e, this._config), r = !t && this._private, i = !t && !r && this._motion, a = c(this.hass, e);
 		r ? a = "Privacidade ativada" : i && (a = "Movimento detectado");
-		let l = t || r || i || (this._config.show_state ?? !0), u = t || r ? [] : this._frames, d = u.some((e) => e.ready), f = this._press, p = d && this._config.glow !== !1 ? this._glow : void 0;
-		return p?.classList.add("glow", "animated"), M`
-      ${p ?? P}
-      ${i ? M`<span class="alert animated"></span>` : P}
+		let s = t || r || i || (this._config.show_state ?? !0), u = t || r ? [] : this._frames, d = u.some((e) => e.ready), f = this._press, p = d && this._config.glow !== !1 ? this._glow : void 0;
+		return p?.classList.add("glow", "animated"), L`
+      ${p ?? z}
+      ${i ? L`<span class="alert animated"></span>` : z}
       <button
         type="button"
         class="glass tile ${d ? "has-image" : ""} ${t ? "unavailable" : ""}"
-        aria-label=${l ? `${n}: ${a}` : n}
-        aria-haspopup=${this._action("tap").action === "live" ? "dialog" : P}
+        aria-label=${s ? `${n}: ${a}` : n}
+        aria-haspopup=${this._action("tap").action === "live" ? "dialog" : z}
         @click=${f.click}
         @pointerdown=${f.pointerdown}
         @pointermove=${f.pointermove}
@@ -1418,7 +1422,7 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
         @contextmenu=${f.contextmenu}
       >
         <span class="media animated">
-          ${dr(u, (e) => e.url, (e) => M`<img
+          ${cr(u, (e) => e.url, (e) => L`<img
               class="snapshot animated ${e.ready ? "ready" : ""}"
               src=${e.url}
               alt=""
@@ -1427,20 +1431,20 @@ var X = (e) => Y(e) && typeof e.message == "string" && e.message || "erro descon
               @error=${() => this._frameFailed(e.url)}
             />`)}
         </span>
-        ${d ? M`<span class="frost"></span><span class="shade"></span>` : P}
+        ${d ? L`<span class="frost"></span><span class="shade"></span>` : z}
         <span class="icon">
-          ${r ? M`<ha-icon icon="mdi:eye-off"></ha-icon>` : M`<ha-state-icon .hass=${this.hass} .stateObj=${e}></ha-state-icon>`}
+          ${r ? L`<ha-icon icon="mdi:eye-off"></ha-icon>` : L`<ha-state-icon .hass=${this.hass} .stateObj=${e}></ha-state-icon>`}
         </span>
         <span class="text">
           <span class="name">${n}</span>
-          ${l ? M`<span class="state secondary">${a}</span>` : P}
+          ${s ? L`<span class="state secondary">${a}</span>` : z}
         </span>
       </button>
-      ${this._open ? this._renderLive(n) : P}
+      ${this._open ? this._renderLive(n) : z}
     `;
 	}
 };
-J = aa, J.properties = {
+lr = aa, lr.properties = {
 	hass: { attribute: !1 },
 	_config: { state: !0 },
 	_frames: { state: !0 },
@@ -1448,9 +1452,9 @@ J = aa, J.properties = {
 	_busy: { state: !0 },
 	_recording: { state: !0 },
 	_notice: { state: !0 }
-}, J.styles = [
-	K,
-	q,
+}, lr.styles = [
+	Z,
+	Q,
 	t`
       :host {
         position: relative;
@@ -1846,17 +1850,353 @@ J = aa, J.properties = {
       }
     `
 ];
+// node_modules/lit-html/directives/live.js
+var oa = er(class extends tr {
+	constructor(e) {
+		if (super(e), e.type !== q.PROPERTY && e.type !== q.ATTRIBUTE && e.type !== q.BOOLEAN_ATTRIBUTE) throw Error("The `live` directive is not allowed on child or event bindings");
+		if (e.strings !== void 0) throw Error("`live` bindings can only contain a single expression");
+	}
+	render(e) {
+		return e;
+	}
+	update(e, [t]) {
+		if (t === R || t === z) return t;
+		let n = e.element, r = e.name;
+		if (e.type === q.PROPERTY) {
+			if (t === n[r]) return R;
+		} else if (e.type === q.BOOLEAN_ATTRIBUTE) {
+			if (!!t === n.hasAttribute(r)) return R;
+		} else if (e.type === q.ATTRIBUTE && n.getAttribute(r) === t + "") return R;
+		return or(e), t;
+	}
+}), 
+// src/components/glass-slider.ts
+sa, ca = 22, la = 10, ua = class extends K {
+	constructor() {
+		super(), this.value = 0, this.label = "", this.disabled = !1, this.variant = "capsule", this._dragging = !1;
+	}
+	disconnectedCallback() {
+		super.disconnectedCallback(), this.cancel();
+	}
+	willUpdate(e) {
+		e.has("disabled") && this.disabled && this.cancel();
+	}
+	get _current() {
+		return da(this._draft ?? this.value);
+	}
+	_emit(e, t) {
+		this.dispatchEvent(new CustomEvent(e, { detail: { value: t } }));
+	}
+	_move(e) {
+		let t = da(e);
+		t !== this._draft && (this._draft = t, this._emit("slider-moved", t));
+	}
+	adjust(e) {
+		this.disabled || (this._dragging = !0, this._move(e));
+	}
+	commit() {
+		let e = this._draft;
+		this._pointerId = void 0, this._dragging = !1, e !== void 0 && (this.value = e, this._draft = void 0, this._emit("slider-changed", e));
+	}
+	cancel() {
+		this._pointerId = void 0, this._dragging = !1, this._draft !== void 0 && (this._draft = void 0, this._emit("slider-moved"));
+	}
+	_valueAt(e) {
+		let t = e.currentTarget.getBoundingClientRect(), n = t.width - 44;
+		return n <= 0 ? this._current : (e.clientX - t.left - ca) / n * 100;
+	}
+	_onPointerDown(e) {
+		this.disabled || e.button || this._pointerId !== void 0 || (this._pointerId = e.pointerId, e.currentTarget.setPointerCapture?.(e.pointerId), this._dragging = !0, this._move(this._valueAt(e)));
+	}
+	_onPointerMove(e) {
+		this._pointerId !== void 0 && e.pointerId === this._pointerId && this._move(this._valueAt(e));
+	}
+	_onPointerUp(e) {
+		this._pointerId !== void 0 && e.pointerId === this._pointerId && this.commit();
+	}
+	_onPointerCancel(e) {
+		e.pointerId === this._pointerId && this.cancel();
+	}
+	_onKeyDown(e) {
+		if (this.disabled || this._dragging || e.ctrlKey || e.altKey || e.metaKey) return;
+		let t = this._current, n = {
+			ArrowRight: t + 1,
+			ArrowUp: t + 1,
+			ArrowLeft: t - 1,
+			ArrowDown: t - 1,
+			PageUp: t + la,
+			PageDown: t - la,
+			Home: 0,
+			End: 100
+		}[e.key];
+		n !== void 0 && (e.preventDefault(), this._move(n));
+	}
+	_onKeyEnd() {
+		this._dragging || this.commit();
+	}
+	render() {
+		let e = this._current;
+		return L`
+      <div
+        class="slider ${e > 0 ? "lit" : ""} ${e >= 8 ? "roomy" : ""} ${this._dragging ? "dragging" : ""}"
+        style="--_level: ${e / 100}"
+        role="slider"
+        tabindex=${this.disabled ? -1 : 0}
+        aria-label=${this.label || z}
+        aria-valuemin="0"
+        aria-valuemax="100"
+        aria-valuenow=${e}
+        aria-valuetext="${e}%"
+        aria-disabled=${String(this.disabled)}
+        @pointerdown=${this._onPointerDown}
+        @pointermove=${this._onPointerMove}
+        @pointerup=${this._onPointerUp}
+        @pointercancel=${this._onPointerCancel}
+        @keydown=${this._onKeyDown}
+        @keyup=${this._onKeyEnd}
+        @blur=${this._onKeyEnd}
+        @contextmenu=${(e) => e.preventDefault()}
+      >
+        <span class="fill">
+          ${this.variant === "capsule" ? L`<svg
+                  class="sun"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="4" fill="currentColor"></circle>
+                  <path
+                    d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"
+                  ></path>
+                </svg>
+                <span class="grip"></span>` : z}
+        </span>
+      </div>
+    `;
+	}
+};
+function da(e) {
+	return Math.min(100, Math.max(0, Math.round(e) || 0));
+}
+sa = ua, sa.properties = {
+	value: { type: Number },
+	label: { type: String },
+	disabled: {
+		type: Boolean,
+		reflect: !0
+	},
+	variant: {
+		type: String,
+		reflect: !0
+	},
+	_draft: { state: !0 },
+	_dragging: { state: !0 }
+}, sa.styles = t`
+    :host {
+      display: block;
+      width: 100%;
+      --_slider-color: var(--glass-slider-color, #ffb52e);
+      --_slider-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .slider {
+      position: relative;
+      box-sizing: border-box;
+      overflow: hidden;
+      direction: ltr;
+      color: var(--primary-text-color, #212121);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .slider:focus {
+      outline: none;
+    }
+
+    .slider:focus-visible {
+      outline: 2px solid var(--primary-color, #03a9f4);
+      outline-offset: 2px;
+    }
+
+    .fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      pointer-events: none;
+      transition:
+        width 520ms var(--_slider-ease),
+        opacity 400ms ease;
+    }
+
+    /* Durante o ajuste, a luz segue o dedo sem atraso. */
+    .dragging .fill {
+      transition: opacity 200ms ease;
+    }
+
+    /* Card: a luz preenche o bloco inteiro, atrás do conteúdo. */
+    :host([variant='card']) {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+    }
+
+    :host([variant='card']) .slider {
+      height: 100%;
+      border-radius: inherit;
+    }
+
+    :host([variant='card']) .slider:focus-visible {
+      outline-offset: -3px;
+    }
+
+    :host([variant='card']) .fill {
+      width: calc(100% * var(--_level));
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--_slider-color) 10%, transparent),
+        color-mix(in srgb, var(--_slider-color) var(--glass-slider-fill, 40%), transparent)
+      );
+      opacity: 0;
+    }
+
+    :host([variant='card']) .lit .fill {
+      opacity: 1;
+    }
+
+    /* Clarão que vaza da borda para a parte ainda apagada. */
+    :host([variant='card']) .fill::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 100%;
+      width: 56px;
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--_slider-color) 26%, transparent),
+        transparent
+      );
+    }
+
+    /* Fio de luz: some nas pontas, para não cortar os textos. */
+    :host([variant='card']) .fill::after {
+      content: '';
+      position: absolute;
+      inset: 0 -1px 0 auto;
+      width: 2px;
+      background: color-mix(in srgb, var(--_slider-color), #fff 70%);
+      box-shadow: 0 0 10px 1px var(--_slider-color);
+      -webkit-mask-image: linear-gradient(transparent 4%, #000 46%, transparent 78%);
+      mask-image: linear-gradient(transparent 4%, #000 46%, transparent 78%);
+      -webkit-mask-clip: no-clip;
+      mask-clip: no-clip;
+      opacity: 0.8;
+      transition: opacity 200ms ease;
+    }
+
+    :host([variant='card']) .dragging .fill::after {
+      opacity: 1;
+    }
+
+    /* Cápsula: um sulco no vidro, com a luz macia dentro. */
+    :host([variant='capsule']) .slider {
+      height: 44px;
+      border-radius: 22px;
+      background: color-mix(in srgb, currentColor 11%, transparent);
+      box-shadow:
+        inset 0 1px 3px rgba(0, 0, 0, 0.2),
+        0 1px 0 rgba(255, 255, 255, 0.12);
+      cursor: pointer;
+      /* A rolagem vertical da página continua funcionando sobre o slider. */
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    :host([variant='capsule'][disabled]) .slider {
+      cursor: default;
+      touch-action: auto;
+    }
+
+    :host([variant='capsule']) .fill {
+      width: calc(44px + (100% - 44px) * var(--_level));
+      border-radius: 22px;
+      background: color-mix(in srgb, currentColor 14%, transparent);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    :host([variant='capsule']) .lit .fill {
+      background: linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--_slider-color) 74%, transparent),
+        var(--_slider-color) 60%,
+        color-mix(in srgb, var(--_slider-color), #fff 55%)
+      );
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 0 22px color-mix(in srgb, var(--_slider-color) 40%, transparent);
+    }
+
+    .sun {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      width: 20px;
+      height: 20px;
+      opacity: 0.75;
+    }
+
+    .lit .sun {
+      color: color-mix(in srgb, var(--_slider-color), #000 74%);
+      opacity: 1;
+    }
+
+    .grip {
+      position: absolute;
+      top: 13px;
+      right: 9px;
+      width: 4px;
+      height: 18px;
+      border-radius: 2px;
+      background: #fff;
+      box-shadow: 0 0 3px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transition:
+        opacity 200ms ease,
+        transform 240ms var(--_slider-ease);
+    }
+
+    /* Perto de 0% a alça ficaria em cima do ícone. */
+    .lit.roomy .grip {
+      opacity: 1;
+    }
+
+    .dragging .grip {
+      transform: scaleY(1.3);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .slider .fill,
+      .slider .fill::after,
+      .slider .grip {
+        transition: none;
+      }
+    }
+  `, customElements.get("glass-slider") || customElements.define("glass-slider", ua);
 // src/cards/glass-tile.ts
-var Q, oa = {
+var eo, to = {
 	entity: "Entidade",
 	name: "Nome",
 	icon: "Ícone",
 	svg: "SVG (URL, pode ser animado)",
-	svg_active: "SVG quando ligado (URL)"
-}, sa = class extends H {
+	svg_active: "SVG quando ligado (URL)",
+	slider: "Slider de luminosidade",
+	slider_style: "Estilo do slider"
+}, no = ["card", "capsule"], ro = 8, io = 3e3, ao = class extends K {
 	static getStubConfig(e, t = [], n = []) {
 		let r = [...t, ...n];
-		return { entity: r.find((e) => p.has(a(e))) ?? r[0] ?? "" };
+		return { entity: r.find((e) => m.has(a(e))) ?? r[0] ?? "" };
 	}
 	static getConfigForm() {
 		return {
@@ -1882,51 +2222,78 @@ var Q, oa = {
 				{
 					name: "svg_active",
 					selector: { text: {} }
+				},
+				{
+					name: "slider",
+					selector: { boolean: {} }
+				},
+				{
+					name: "slider_style",
+					selector: { select: {
+						mode: "dropdown",
+						options: [{
+							value: "card",
+							label: "Card de luz"
+						}, {
+							value: "capsule",
+							label: "Cápsula"
+						}]
+					} }
 				}
 			],
-			computeLabel: (e) => oa[e.name]
+			computeLabel: (e) => to[e.name]
 		};
 	}
 	constructor() {
-		super(), this._press = f({
+		super(), this._justDragged = !1, this._press = p({
 			onTap: () => this._handleTap(),
 			onHold: () => this._handleHold()
 		});
 	}
 	setConfig(e) {
 		if (!e || typeof e != "object") throw Error("glass-tile: configuração inválida.");
-		let { entity: t, svg: n, svg_active: r } = e;
+		let { entity: t, svg: n, svg_active: r, slider: a, slider_style: o } = e;
 		if (!t) throw Error("glass-tile: a opção \"entity\" é obrigatória.");
 		if (!i(t)) throw Error(`glass-tile: "entity" deve ter o formato dominio.nome (recebido: ${String(t)}).`);
 		for (let [e, t] of Object.entries({
 			svg: n,
 			svg_active: r
 		})) if (t != null && typeof t != "string") throw Error(`glass-tile: "${e}" deve ser a URL de um arquivo SVG.`);
-		this._config = { ...e };
+		if (a != null && typeof a != "boolean") throw Error("glass-tile: \"slider\" deve ser true ou false.");
+		if (o != null && !no.includes(o)) throw Error("glass-tile: \"slider_style\" deve ser \"card\" ou \"capsule\".");
+		this._clearPending(), this._config = { ...e };
+	}
+	get _sliderStyle() {
+		return this._config?.slider_style ?? "card";
+	}
+	get _rows() {
+		return this._config?.slider && this._sliderStyle === "capsule" ? 3 : 2;
 	}
 	getCardSize() {
-		return 2;
+		return this._rows;
 	}
 	getGridOptions() {
+		let e = this._rows;
 		return {
 			columns: 6,
-			rows: 2,
+			rows: e,
 			min_columns: 3,
-			min_rows: 2
+			min_rows: e
 		};
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), this._press.cancel();
+		super.disconnectedCallback(), this._press.cancel(), this._drag = void 0, this._clearPending();
 	}
 	shouldUpdate(e) {
-		if (e.has("_config")) return !0;
+		if (e.has("_config") || e.has("_pending")) return !0;
 		let t = e.get("hass");
 		if (!t || !this._config) return !0;
 		let n = this._config.entity;
 		return t.states?.[n] !== this.hass?.states?.[n] || t.themes?.darkMode !== this.hass?.themes?.darkMode || t.locale !== this.hass?.locale;
 	}
-	willUpdate() {
-		this.toggleAttribute("dark", !!this.hass?.themes?.darkMode);
+	willUpdate(e) {
+		let t = e.get("hass"), n = this._config?.entity;
+		t && n && t.states?.[n] !== this.hass?.states?.[n] && this._clearPending(), this.toggleAttribute("dark", !!this.hass?.themes?.darkMode);
 	}
 	get _stateObj() {
 		let e = this._config?.entity;
@@ -1936,56 +2303,145 @@ var Q, oa = {
 		let e = this._stateObj;
 		if (!e || !this.hass || !this._config) return;
 		let t = this._config.entity;
-		!o(e) && p.has(a(t)) ? d(this.hass, t) : u(this, t);
+		!o(e) && m.has(a(t)) ? f(this.hass, t) : d(this, t);
 	}
 	_handleHold() {
-		this._stateObj && this._config && u(this, this._config.entity);
+		this._drag = void 0, this._stateObj && this._config && d(this, this._config.entity);
+	}
+	get _slider() {
+		return this.renderRoot.querySelector("glass-slider");
+	}
+	_dragStart(e) {
+		if (this._press.pointerdown(e), this._justDragged = !1, e.button || this._drag || o(this._stateObj)) return;
+		let { width: t } = this.getBoundingClientRect();
+		t > 0 && (this._drag = {
+			id: e.pointerId,
+			x: e.clientX,
+			y: e.clientY,
+			width: t
+		});
+	}
+	_dragMove(e) {
+		let t = this._drag;
+		if (!t || t.id !== e.pointerId) {
+			this._press.pointermove(e);
+			return;
+		}
+		let n = e.clientX - t.x;
+		if (t.from === void 0) {
+			this._press.pointermove(e);
+			let r = Math.abs(e.clientY - t.y);
+			if (Math.max(Math.abs(n), r) < ro) return;
+			if (r > Math.abs(n)) {
+				this._drag = void 0;
+				return;
+			}
+			this._press.cancel(), e.currentTarget.setPointerCapture?.(e.pointerId), t.from = this._pending ?? s(this._stateObj), t.x = e.clientX;
+		} else this._slider?.adjust(t.from + n / t.width * 100);
+	}
+	_dragEnd(e) {
+		this._press.pointerup();
+		let t = this._drag;
+		t && t.id === e.pointerId && (this._drag = void 0, t.from !== void 0 && (this._slider?.commit(), this._justDragged = !0, setTimeout(() => this._justDragged = !1)));
+	}
+	_dragCancel(e) {
+		this._press.pointercancel(), this._drag?.id === e.pointerId && (this._drag = void 0, this._slider?.cancel());
+	}
+	_dragClick(e) {
+		this._justDragged ? this._justDragged = !1 : this._press.click(e);
+	}
+	_clearPending() {
+		clearTimeout(this._pendingTimer), this._pendingTimer = void 0, this._pending = void 0;
+	}
+	_handleSliderMoved(e) {
+		clearTimeout(this._pendingTimer), this._pending = e.detail.value;
+	}
+	_handleSliderChanged(e) {
+		let { value: t } = e.detail;
+		if (t === void 0 || !this.hass || !this._config) return;
+		clearTimeout(this._pendingTimer), this._pending = t;
+		let n = setTimeout(() => this._clearPending(), io);
+		this._pendingTimer = n, function(e, t, n) {
+			return n > 0 ? e.callService("light", "turn_on", {
+				entity_id: t,
+				brightness_pct: n
+			}) : e.callService("light", "turn_off", { entity_id: t });
+		}(this.hass, this._config.entity, t).catch(() => {
+			this._pendingTimer === n && this._clearPending();
+		});
 	}
 	render() {
-		if (!this._config || !this.hass) return P;
+		if (!this._config || !this.hass) return z;
 		let e = this._stateObj;
-		if (!e) return M`
+		if (!e) return L`
         <div class="glass warning" role="alert">
           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
           <span>Entidade não encontrada: ${this._config.entity}</span>
         </div>
       `;
-		let t = o(e), n = !t && !!e && re.has(e.state), r = c(e, this._config), i = s(this.hass, e), l = !t && p.has(a(this._config.entity)), u = this._press, d = n && this._config.svg_active?.trim() || this._config.svg?.trim();
-		return M`
+		let t = o(e), n = !t && !!e && ee.has(e.state), r = l(e, this._config), i = !!this._config.slider && function(e) {
+			if (!e || a(e.entity_id) !== "light") return !1;
+			let t = e.attributes?.supported_color_modes;
+			return Array.isArray(t) && t.some((e) => e !== "onoff" && e !== "unknown");
+		}(e), u = s(e), d = c(this.hass, e), f = i && this._sliderStyle === "card", p = this._pending ?? u, h = f && p > 0 ? `${d}, ${p}%` : void 0;
+		i && !f && !t && (this._pending === void 0 ? u > 0 && (d = `${d} · ${u}%`) : d = `${this._pending}%`);
+		let g = !t && m.has(a(this._config.entity)), _ = this._press, v = n && this._config.svg_active?.trim() || this._config.svg?.trim(), y = `glass tile ${n ? "active" : ""} ${t ? "unavailable" : ""}`, b = L`
       <button
         type="button"
-        class="glass tile ${n ? "active" : ""} ${t ? "unavailable" : ""}"
-        aria-label="${r}: ${i}"
-        aria-pressed=${l ? String(n) : P}
-        @click=${u.click}
-        @pointerdown=${u.pointerdown}
-        @pointermove=${u.pointermove}
-        @pointerup=${u.pointerup}
-        @pointercancel=${u.pointercancel}
-        @pointerleave=${u.pointerleave}
-        @contextmenu=${u.contextmenu}
+        class=${i ? `main ${f ? "draggable" : ""}` : y}
+        aria-label="${r}: ${h ?? d}"
+        aria-pressed=${g ? String(n) : z}
+        @click=${f ? this._dragClick : _.click}
+        @pointerdown=${f ? this._dragStart : _.pointerdown}
+        @pointermove=${f ? this._dragMove : _.pointermove}
+        @pointerup=${f ? this._dragEnd : _.pointerup}
+        @pointercancel=${f ? this._dragCancel : _.pointercancel}
+        @pointerleave=${_.pointerleave}
+        @contextmenu=${_.contextmenu}
       >
         <span class="icon">
-          ${d ? M`<img src=${d} alt="" draggable="false" />` : M`<ha-state-icon
+          ${v ? L`<img src=${v} alt="" draggable="false" />` : L`<ha-state-icon
                 .hass=${this.hass}
                 .stateObj=${e}
                 .icon=${this._config.icon}
               ></ha-state-icon>`}
         </span>
+        ${f && !t ? L`<span class="percent ${p > 0 ? "" : "off"}">${p}<small>%</small></span>` : z}
         <span class="text">
           <span class="name">${r}</span>
-          <span class="state secondary">${i}</span>
+          <span class="state secondary">${d}</span>
         </span>
       </button>
     `;
+		if (!i) return b;
+		let x = function(e) {
+			let t = e?.attributes?.rgb_color;
+			if (Array.isArray(t) && t.length === 3 && t.every(Number.isFinite)) return `rgb(${t.join(", ")})`;
+		}(e), S = L`
+      <glass-slider
+        style=${x ? `--_light-color: ${x}` : z}
+        .variant=${this._sliderStyle}
+        .value=${oa(p)}
+        .label=${`Luminosidade: ${r}`}
+        .disabled=${t}
+        @slider-moved=${this._handleSliderMoved}
+        @slider-changed=${this._handleSliderChanged}
+      ></glass-slider>
+    `;
+		return L`
+      <div class=${y}>
+        ${f ? S : z} ${b} ${f ? z : S}
+      </div>
+    `;
 	}
 };
-Q = sa, Q.properties = {
+eo = ao, eo.properties = {
 	hass: { attribute: !1 },
-	_config: { state: !0 }
-}, Q.styles = [
-	K,
-	q,
+	_config: { state: !0 },
+	_pending: { state: !0 }
+}, eo.styles = [
+	Z,
+	Q,
 	t`
       /* Ligado: o vidro fica mais claro e opaco, como nos blocos do iOS. */
       .tile.active {
@@ -2028,6 +2484,129 @@ Q = sa, Q.properties = {
         -webkit-user-drag: none;
       }
 
+      /* Com slider, o bloco é uma <div>: o botão cobre todo o card pelo
+         ::after e o slider fica por cima dele. */
+      .main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 14px;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        font: inherit;
+        text-align: start;
+        color: inherit;
+        background: none;
+        border: 0;
+        outline: none;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-touch-callout: none;
+      }
+
+      .main::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: var(--glass-radius, 26px);
+      }
+
+      .main:focus-visible::after {
+        outline: 2px solid var(--primary-color, #03a9f4);
+        outline-offset: -3px;
+      }
+
+      glass-slider {
+        flex: none;
+        --glass-slider-color: var(--glass-active-color, var(--_light-color, #ffb52e));
+      }
+
+      glass-slider[variant='capsule'] {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* No vidro claro, a cor escurece um pouco para manter o contraste. */
+      :host(:not([dark])) glass-slider {
+        --glass-slider-color: var(
+          --glass-active-color,
+          color-mix(in srgb, var(--_light-color, #ffab0f), #000 5%)
+        );
+      }
+
+      .main.draggable {
+        touch-action: pan-y;
+      }
+
+      .percent {
+        position: absolute;
+        top: 16px;
+        right: 18px;
+        display: flex;
+        align-items: center;
+        height: 40px;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        transition: opacity 400ms ease;
+      }
+
+      .percent small {
+        margin-inline-start: 2px;
+        font-size: 16px;
+        font-weight: 600;
+        opacity: 0.7;
+      }
+
+      .percent.off {
+        opacity: 0.35;
+      }
+
+      /* Sobre a luz, o texto precisa de contraste em qualquer cor. */
+      .tile.active .draggable .secondary {
+        color: inherit;
+        opacity: 0.8;
+      }
+
+      :host([dark]) .tile.active .draggable {
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+      }
+
+      @media (hover: hover) {
+        .tile:has(> .main:hover) {
+          transform: translateY(-2px);
+          box-shadow:
+            var(--_tile-shadow),
+            0 14px 40px rgba(0, 0, 0, 0.16);
+        }
+
+        .main:hover .icon {
+          transform: scale(1.06);
+        }
+      }
+
+      .tile:has(> .main:active) {
+        transform: scale(0.97);
+        box-shadow:
+          var(--_tile-shadow),
+          0 4px 16px rgba(0, 0, 0, 0.1);
+        transition-duration: 140ms, 140ms, 400ms, 400ms;
+      }
+
+      .main:active .icon {
+        transform: scale(0.94);
+        transition-duration: 140ms;
+      }
+
       @media (hover: hover) {
         button.glass.tile:hover .icon {
           transform: scale(1.06);
@@ -2040,6 +2619,13 @@ Q = sa, Q.properties = {
       }
 
       @media (prefers-reduced-motion: reduce) {
+        .tile:has(> .main:hover),
+        .tile:has(> .main:active) {
+          transform: none;
+          transition: none;
+        }
+
+        .main .icon,
         button.glass.tile .icon {
           transform: none;
         }
@@ -2051,25 +2637,25 @@ Q = sa, Q.properties = {
     `
 ];
 // src/cards/glass-water-tank.ts
-var $, ca = {
+var oo, so = {
 	entity: "Entidade do volume (L)",
 	name: "Nome",
 	capacity: "Capacidade da caixa (L)",
 	percent_entity: "Entidade do nível (%)"
-}, la = "M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0 Z", ua = (e) => an`
+}, co = "M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0 Z", lo = (e) => en`
   <svg class="wave ${e} animated" viewBox="0 0 200 10" preserveAspectRatio="none">
-    <path d=${la}></path>
+    <path d=${co}></path>
   </svg>
 `;
-function da(e) {
+function uo(e) {
 	return e == null || e === "";
 }
-function eo(e) {
+function es(e) {
 	if (o(e)) return;
 	let t = Number.parseFloat(e.state);
 	return Number.isFinite(t) ? t : void 0;
 }
-var to = class extends H {
+var ts = class extends K {
 	static getStubConfig(e, t = [], n = []) {
 		let r = [...t, ...n];
 		return {
@@ -2102,13 +2688,13 @@ var to = class extends H {
 					selector: { entity: {} }
 				}
 			],
-			computeLabel: (e) => ca[e.name]
+			computeLabel: (e) => so[e.name]
 		};
 	}
 	constructor() {
 		super();
 		let e = () => this._openMoreInfo();
-		this._press = f({
+		this._press = p({
 			onTap: e,
 			onHold: e
 		});
@@ -2118,7 +2704,7 @@ var to = class extends H {
 		let { entity: t, capacity: n, percent_entity: r } = e;
 		if (!t) throw Error("glass-water-tank: a opção \"entity\" é obrigatória.");
 		if (!i(t)) throw Error(`glass-water-tank: "entity" deve ter o formato dominio.nome (recebido: ${String(t)}).`);
-		let a = !da(n), o = !da(r);
+		let a = !uo(n), o = !uo(r);
 		if (!a && !o) throw Error("glass-water-tank: informe \"capacity\" (capacidade em litros) ou \"percent_entity\" (sensor de nível em %).");
 		if (a && !(Number(n) > 0 && Number.isFinite(Number(n)))) throw Error("glass-water-tank: \"capacity\" deve ser um número maior que zero.");
 		if (o && !i(r)) throw Error(`glass-water-tank: "percent_entity" deve ter o formato dominio.nome (recebido: ${String(r)}).`);
@@ -2154,48 +2740,48 @@ var to = class extends H {
 	}
 	_percent(e) {
 		let { percent_entity: t, capacity: n } = this._config, r;
-		if (t) r = eo(this.hass?.states?.[t]);
+		if (t) r = es(this.hass?.states?.[t]);
 		else if (n) {
-			let t = eo(e);
+			let t = es(e);
 			r = t === void 0 ? void 0 : t / n * 100;
 		}
 		return r === void 0 ? void 0 : Math.min(100, Math.max(0, r));
 	}
 	_openMoreInfo() {
-		this._config && this.hass?.states?.[this._config.entity] && u(this, this._config.entity);
+		this._config && this.hass?.states?.[this._config.entity] && d(this, this._config.entity);
 	}
 	render() {
-		if (!this._config || !this.hass) return P;
+		if (!this._config || !this.hass) return z;
 		let e = this.hass.states?.[this._config.entity];
-		if (!e) return M`
+		if (!e) return L`
         <div class="glass warning" role="alert">
           <ha-icon icon="mdi:alert-circle-outline"></ha-icon>
           <span>Entidade não encontrada: ${this._config.entity}</span>
         </div>
       `;
-		let t = o(e), n = c(e, this._config), r = s(this.hass, e), i = this._percent(e), a = i === void 0 ? void 0 : Math.round(i), l = this._press;
-		return M`
+		let t = o(e), n = l(e, this._config), r = c(this.hass, e), i = this._percent(e), a = i === void 0 ? void 0 : Math.round(i), s = this._press;
+		return L`
       <button
         type="button"
         class="glass tile ${t ? "unavailable" : ""}"
         aria-label="${n}: ${r}${a === void 0 ? "" : `, ${a}%`}"
-        @click=${l.click}
-        @pointerdown=${l.pointerdown}
-        @pointermove=${l.pointermove}
-        @pointerup=${l.pointerup}
-        @pointercancel=${l.pointercancel}
-        @pointerleave=${l.pointerleave}
-        @contextmenu=${l.contextmenu}
+        @click=${s.click}
+        @pointerdown=${s.pointerdown}
+        @pointermove=${s.pointermove}
+        @pointerup=${s.pointerup}
+        @pointercancel=${s.pointercancel}
+        @pointerleave=${s.pointerleave}
+        @contextmenu=${s.contextmenu}
       >
         <span
           class="water animated ${i ? "" : "empty"}"
           style="--level: ${i ?? 0}"
           aria-hidden="true"
         >
-          ${ua("back")}${ua("front")}
+          ${lo("back")}${lo("front")}
         </span>
         <span class="percent">
-          ${a === void 0 ? P : M`${a}<small>%</small>`}
+          ${a === void 0 ? z : L`${a}<small>%</small>`}
         </span>
         <span class="text">
           <span class="name">${n}</span>
@@ -2205,12 +2791,12 @@ var to = class extends H {
     `;
 	}
 };
-$ = to, $.properties = {
+oo = ts, oo.properties = {
 	hass: { attribute: !1 },
 	_config: { state: !0 }
-}, $.styles = [
-	K,
-	q,
+}, oo.styles = [
+	Z,
+	Q,
 	t`
       :host {
         --_water: var(--glass-water-color, #2f9bff);
@@ -2280,10 +2866,10 @@ $ = to, $.properties = {
         opacity: 0.7;
       }
     `
-], e("glass-tile", sa, {
+], e("glass-tile", ao, {
 	name: "Glass Tile",
 	description: "Botão de vidro fosco com ícone, nome e estado."
-}), e("glass-water-tank", to, {
+}), e("glass-water-tank", ts, {
 	name: "Glass Water Tank",
 	description: "Caixa d'água com nível animado, nome e volume em litros."
 }), e("glass-camera", aa, {

@@ -76,6 +76,8 @@ describe('configuração', () => {
       'icon',
       'svg',
       'svg_active',
+      'slider',
+      'slider_style',
     ]);
     expect(form.schema[0].required).toBe(true);
     expect(form.computeLabel?.(form.schema[0])).toBe('Entidade');

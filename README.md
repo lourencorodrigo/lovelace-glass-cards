@@ -35,6 +35,8 @@ icon: mdi:lightbulb
 | `icon` | não | Ícone, como `mdi:lightbulb`. Padrão: o ícone da entidade. |
 | `svg` | não | URL de um arquivo SVG mostrado no lugar do ícone, como `/local/icones/ventilador.svg`. Pode ser animado. |
 | `svg_active` | não | URL de um SVG mostrado só com a entidade ligada. Padrão: o mesmo de `svg`. |
+| `slider` | não | `true` mostra um slider de luminosidade em luzes que aceitam brilho. Padrão: `false`. |
+| `slider_style` | não | Estilo do slider: `card` (a luz preenche o card) ou `capsule` (barra arredondada). Padrão: `card`. |
 
 Para usar um SVG animado, salve o arquivo em `config/www/` e aponte para ele com `/local/...`. As animações precisam estar no próprio arquivo (CSS ou SMIL); scripts dentro do SVG não rodam. Para animar só quando ligado, use um SVG parado em `svg` e o animado em `svg_active`:
 
@@ -44,6 +46,22 @@ entity: fan.exemplo
 svg: /local/icones/ventilador.svg
 svg_active: /local/icones/ventilador-girando.svg
 ```
+
+Para ajustar a luminosidade no próprio card, ative o slider:
+
+```yaml
+type: custom:glass-tile
+entity: light.exemplo
+slider: true
+slider_style: card # ou capsule
+```
+
+- **`card`**: arraste para os lados em qualquer ponto do card; o ajuste parte do brilho atual. Tocar continua ligando e desligando, e o toque longo abre os detalhes. Ocupa 2 linhas no layout de seções.
+- **`capsule`**: arraste ou toque na barra para escolher o brilho. Ocupa 3 linhas.
+
+Nos dois, o valor é enviado ao soltar, e 0% desliga a luz. No teclado, use as setas, Page Up/Down, Home e End. Em entidades sem ajuste de brilho, a opção não mostra nada.
+
+O slider usa a cor atual da lâmpada, ou âmbar se ela não informar uma. Para fixar outra cor, defina `--glass-active-color`.
 
 O SVG mantém as próprias cores: ele não recebe a cor de ligado/desligado do card.
 

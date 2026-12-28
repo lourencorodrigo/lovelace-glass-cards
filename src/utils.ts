@@ -49,6 +49,37 @@ export function isActive(stateObj: HassEntity | undefined): boolean {
   return !!stateObj && ACTIVE_STATES.has(stateObj.state);
 }
 
+/** Verdadeiro para luzes que aceitam ajuste de brilho. */
+export function supportsBrightness(stateObj: HassEntity | undefined): boolean {
+  if (!stateObj || computeDomain(stateObj.entity_id) !== 'light') return false;
+  const modes = stateObj.attributes?.supported_color_modes;
+  return Array.isArray(modes) && modes.some((mode) => mode !== 'onoff' && mode !== 'unknown');
+}
+
+/** Brilho da luz de 0 a 100; uma luz acesa nunca aparece como 0. */
+export function brightnessPercent(stateObj: HassEntity | undefined): number {
+  const brightness = Number(stateObj?.attributes?.brightness);
+  if (stateObj?.state !== 'on' || !(brightness > 0)) return 0;
+  return Math.min(100, Math.max(1, Math.round((brightness / 255) * 100)));
+}
+
+/** Cor atual da lâmpada em CSS, quando ela informa uma. */
+export function lightColor(stateObj: HassEntity | undefined): string | undefined {
+  const rgb = stateObj?.attributes?.rgb_color;
+  if (!Array.isArray(rgb) || rgb.length !== 3 || !rgb.every(Number.isFinite)) return undefined;
+  return `rgb(${rgb.join(', ')})`;
+}
+
+export function setBrightness(
+  hass: HomeAssistant,
+  entityId: string,
+  percent: number,
+): Promise<unknown> {
+  return percent > 0
+    ? hass.callService('light', 'turn_on', { entity_id: entityId, brightness_pct: percent })
+    : hass.callService('light', 'turn_off', { entity_id: entityId });
+}
+
 /**
  * Texto do estado: "Indisponível", "Desconhecido" ou o estado formatado
  * pelo Home Assistant (traduzido e com unidade).
