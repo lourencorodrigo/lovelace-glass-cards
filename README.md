@@ -6,6 +6,7 @@ Cards disponíveis:
 
 - [`glass-tile`](#glass-tile): botão com ícone, nome e estado.
 - [`glass-water-tank`](#glass-water-tank): caixa d'água com nível animado, nome e volume em litros.
+- [`glass-camera`](#glass-camera): imagem da câmera atualizada a cada 10 s, com vídeo ao vivo ao tocar.
 
 ## Instalação
 
@@ -88,6 +89,82 @@ Comportamento:
 - **Toque** ou **toque longo**: abre os detalhes do sensor de volume.
 - O nível é limitado entre 0 e 100%. Sem valor numérico (sensor indisponível), a água some e o card fica esmaecido.
 - A cor da água vem de `--glass-water-color` (padrão `#2f9bff`).
+
+## glass-camera
+
+Câmera do mesmo tamanho do `glass-tile`, com a imagem ao fundo. O toque abre o vídeo ao vivo.
+
+**Requisito:** a integração [WebRTC Camera](https://github.com/AlexxIT/WebRTC) instalada, que fornece o player. Sem ela, a imagem de fundo funciona, mas o vídeo ao vivo não.
+
+```yaml
+type: custom:glass-camera
+entity: camera.exemplo
+name: Câmera Porteira
+show_state: true
+live:
+  mode: webrtc,mse,hls,mjpeg
+  muted: true
+ptz:
+  speed: 0.5
+  duration: 0.5
+```
+
+| Opção | Obrigatória | Descrição |
+|---|---|---|
+| `entity` | sim | Entidade do domínio `camera`. |
+| `name` | não | Nome exibido. Padrão: o nome da entidade. |
+| `show_state` | não | Mostra o estado abaixo do nome. Padrão: `true`. |
+| `live.mode` | não | Modos de vídeo permitidos: `webrtc`, `webrtc/tcp`, `mse`, `hls`, `mp4` e `mjpeg`, separados por vírgula. Padrão: `webrtc,mse,hls,mjpeg`. |
+| `live.muted` | não | Começa sem som. Padrão: `true`. |
+| `ptz` | não | `false` esconde as setas. Padrão: setas visíveis em câmeras da integração ONVIF. |
+| `ptz.speed` | não | Velocidade do movimento, de 0 a 1. Padrão: `0.5`. |
+| `ptz.duration` | não | Duração de cada movimento em segundos, de 0 a 1. Padrão: `0.5`. |
+| `motion` | não | Sensor ou lista de sensores de movimento. Padrão: os do mesmo dispositivo da câmera. `false` desliga o aviso. |
+| `privacy` | não | Interruptor do modo privacidade, como `switch.exemplo_privacy`. Sem ele, o botão não aparece. |
+| `snapshot` | não | Botão de foto na janela do vídeo. Padrão: `true`. |
+| `record` | não | Botão de gravação. `false` esconde. Padrão: 30 segundos. |
+| `record.duration` | não | Duração da gravação em segundos, de 1 a 3600. |
+| `media_path` | não | Pasta do Home Assistant para fotos e gravações. Padrão: `/media/cameras`. |
+| `glow` | não | Luz ambiente: as cores da imagem em volta do card. `false` desliga. Padrão: `true`. |
+| `tap_action` | não | Ação do toque. Padrão: `action: live` (vídeo ao vivo). |
+| `hold_action` | não | Ação do toque longo. Padrão: `action: more-info`. |
+
+As ações seguem o [formato do Home Assistant](https://www.home-assistant.io/dashboards/actions/): `navigate`, `perform-action`, `url`, `more-info`, `none`, além de `toggle` (com a entidade alvo em `entity`) e `live`, próprio deste card. Exemplo: o toque aciona um switch, com confirmação, e o toque longo abre o vídeo.
+
+```yaml
+type: custom:glass-camera
+entity: camera.exemplo
+tap_action:
+  action: toggle
+  entity: switch.exemplo
+  confirmation:
+    text: Acionar o portão?
+hold_action:
+  action: live
+```
+
+Para ir a outra página:
+
+```yaml
+tap_action:
+  action: navigate
+  navigation_path: /meu-painel/cameras
+```
+
+Comportamento:
+
+- **Toque**: abre o vídeo ao vivo em uma janela, ou executa `tap_action`. O card cresce até virar a janela; enquanto o vídeo conecta, aparece a última imagem, escurecendo e clareando. Feche no ✕, com Esc ou tocando fora dela.
+- **Toque longo**: abre os detalhes da entidade, ou executa `hold_action`.
+- **Movimento**: um halo pulsa em volta do card, o texto muda para "Movimento detectado" e a imagem é atualizada na hora. A cor vem de `--glass-motion-color` (padrão `#ffb020`).
+- **Foto e gravação**: os arquivos ficam em `media_path` e aparecem em Mídia. A pasta precisa estar entre as permitidas pelo Home Assistant (`/media` já costuma estar). Gravar exige uma câmera com suporte a stream.
+- **Privacidade**: com o interruptor ligado, o card esconde a imagem, para de buscar novas e encerra o vídeo. Quem corta a imagem de fato é a câmera, pelo interruptor escolhido.
+- **Setas**: cada toque move a câmera uma vez, com a ação `onvif.ptz`.
+- A imagem só é atualizada com o card visível na tela e o vídeo fechado. Se uma atualização falhar, a imagem anterior continua.
+- **Câmera indisponível**: card esmaecido e sem imagem. A ação `live` abre os detalhes; as outras continuam funcionando.
+
+No editor visual ficam `entity`, `name` e `show_state`; as demais opções são editadas em YAML.
+
+Funciona com qualquer entidade `camera`, de qualquer integração. As setas são exclusivas de câmeras ONVIF.
 
 ## Aparência
 

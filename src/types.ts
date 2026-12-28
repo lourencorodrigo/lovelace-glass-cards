@@ -19,6 +19,8 @@ export interface HassEntity {
 export interface HomeAssistant {
   states: Record<string, HassEntity>;
   themes?: { darkMode?: boolean };
+  /** Registro de entidades; `platform` é a integração de origem. */
+  entities?: Record<string, { platform?: string; device_id?: string } | undefined>;
   locale?: unknown;
   callService(
     domain: string,
@@ -80,6 +82,53 @@ export interface GlassWaterTankConfig {
   capacity?: number;
   /** Sensor com o nível em % (0 a 100). Tem prioridade sobre `capacity`. */
   percent_entity?: string;
+}
+
+/**
+ * Ação no formato padrão do Home Assistant (navigate, toggle, perform-action,
+ * url, more-info, none...), mais `live`, que abre o vídeo ao vivo.
+ */
+export interface CardAction {
+  action: string;
+  /** Entidade alvo de `toggle` e `more-info`. */
+  entity?: string;
+  [key: string]: unknown;
+}
+
+export interface GlassCameraConfig {
+  type?: string;
+  /** Entidade do domínio `camera`. */
+  entity: string;
+  name?: string;
+  /** Mostra o estado abaixo do nome. Padrão: `true`. */
+  show_state?: boolean;
+  live?: {
+    /** Modos tentados pelo player, separados por vírgula. */
+    mode?: string;
+    /** Começa sem som. Padrão: `true`. */
+    muted?: boolean;
+  };
+  /** Setas de movimento (ONVIF); `false` esconde. */
+  ptz?: boolean | { speed?: number; duration?: number };
+  /**
+   * Sensores de movimento. Padrão: os do mesmo dispositivo da câmera;
+   * `false` desliga o aviso.
+   */
+  motion?: false | string | string[];
+  /** Interruptor do modo privacidade; sem ele, o botão não aparece. */
+  privacy?: string;
+  /** Botão de foto. Padrão: `true`. */
+  snapshot?: boolean;
+  /** Botão de gravação. Padrão: 30 segundos. */
+  record?: boolean | { duration?: number };
+  /** Pasta do Home Assistant para fotos e gravações. Padrão: `/media/cameras`. */
+  media_path?: string;
+  /** Luz ambiente com as cores da imagem em volta do card. Padrão: `true`. */
+  glow?: boolean;
+  /** Padrão: `live`. */
+  tap_action?: CardAction;
+  /** Padrão: `more-info`. */
+  hold_action?: CardAction;
 }
 
 declare global {
