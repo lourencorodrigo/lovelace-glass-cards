@@ -204,7 +204,7 @@ entity: media_player.samsung_tv
 | `entity` | sim | Entidade `media_player` da TV. |
 | `remote` | não | Entidade `remote` que envia as teclas. Padrão: `remote.` + o nome da TV (`remote.samsung_tv` no exemplo). |
 | `name` | não | Nome exibido. Padrão: o nome da entidade. |
-| `icon` | não | Ícone do card. Padrão: o ícone da entidade. |
+| `icon` | não | Ícone do card, como `mdi:television`. Padrão: uma TV desenhada, com a tela que acende. |
 | `mac` | não | MAC da TV, como `AA:BB:CC:DD:EE:FF`. Com ele, o botão de energia liga a TV pela rede (Wake-on-LAN). |
 | `apps` | não | Lista de atalhos de apps. `false` esconde. Padrão: Netflix, Prime Video e YouTube. |
 
@@ -225,6 +225,8 @@ apps:
 
 Comportamento:
 
+- **Ligada**: a tela do ícone acende, uma luz colorida se move devagar pelo vidro e um ponto verde pulsa no canto. O estado mostra também o app ou a entrada em uso, quando a integração informa. As cores vêm de `--glass-tv-color`, `--glass-tv-color-2` e `--glass-tv-color-3` (padrão: azul, violeta e rosa).
+- **Desligada**: vidro neutro e ícone só no contorno.
 - **Toque**: abre o controle. Feche no ✕, com Esc ou tocando fora dele.
 - **Toque longo**: abre os detalhes da entidade.
 - **Energia**: desliga com `media_player.turn_off`. Para ligar, usa `media_player.turn_on` quando a entidade aceita essa ação. Se o Home Assistant responder que a entidade "não suporta a ação media_player.turn_on", informe `mac`: o card passa a ligar a TV com `wake_on_lan.send_magic_packet`. Isso exige a integração [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) (`wake_on_lan:` no `configuration.yaml`) e a opção **Ligar com celular** ativada na TV. Sem `mac`, o card tenta a tecla `KEY_POWER`, que só funciona com a TV em espera e ainda na rede.

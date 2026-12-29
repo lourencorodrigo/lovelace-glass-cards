@@ -109,6 +109,21 @@ const KEYBOARD_KEYS: Record<string, string> = {
   Backspace: 'KEY_RETURN',
 };
 
+/** TV desenhada à mão: a tela acende, com as cores do card, quando ligada. */
+const TV_ICON = html`<svg viewBox="0 0 44 40" aria-hidden="true">
+  <defs>
+    <linearGradient id="tv-screen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="var(--_tv-a)"></stop>
+      <stop offset="0.55" stop-color="var(--_tv-b)"></stop>
+      <stop offset="1" stop-color="var(--_tv-c)"></stop>
+    </linearGradient>
+  </defs>
+  <rect class="screen" x="3" y="4" width="38" height="25" rx="4.5" fill="url(#tv-screen)"></rect>
+  <path class="shine" d="M7.5 4h16L10 29H7.5A4.5 4.5 0 0 1 3 24.5v-16A4.5 4.5 0 0 1 7.5 4Z"></path>
+  <rect class="frame" x="3" y="4" width="38" height="25" rx="4.5"></rect>
+  <path class="stand" d="M15 36h14M22 29.5V36"></path>
+</svg>`;
+
 const isObject = (value: unknown): value is Record<string, unknown> =>
   !!value && typeof value === 'object' && !Array.isArray(value);
 
@@ -151,30 +166,151 @@ export class GlassTv extends LitElement {
     glassStyles,
     tileStyles,
     css`
+      :host {
+        --_tv-a: var(--glass-tv-color, #4f8dff);
+        --_tv-b: var(--glass-tv-color-2, #a66bff);
+        --_tv-c: var(--glass-tv-color-3, #ff6fb5);
+      }
+
       .tile.active {
-        background: color-mix(in srgb, var(--_glass-bg), #fff 38%);
+        background: color-mix(in srgb, var(--_glass-bg), #fff 30%);
       }
 
       :host([dark]) .tile.active {
-        background: color-mix(in srgb, var(--_glass-bg), #fff 20%);
+        background: color-mix(in srgb, var(--_glass-bg), #fff 12%);
+      }
+
+      /* TV ligada: a luz da tela vaza pelo vidro, em manchas que se movem
+         devagar. Ficam no alto e à direita, longe do nome e do estado. */
+      .ambient {
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 900ms ease;
+      }
+
+      .tile.active .ambient {
+        opacity: 1;
+      }
+
+      .ambient::before,
+      .ambient::after {
+        content: '';
+        position: absolute;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        filter: blur(26px);
+      }
+
+      .ambient::before {
+        top: -45%;
+        right: -12%;
+        width: 62%;
+        background: var(--_tv-a);
+        opacity: 0.5;
+        animation: tv-drift-a 16s ease-in-out infinite alternate;
+      }
+
+      .ambient::after {
+        top: -5%;
+        right: 26%;
+        width: 40%;
+        background: linear-gradient(135deg, var(--_tv-b), var(--_tv-c));
+        opacity: 0.38;
+        animation: tv-drift-b 21s ease-in-out infinite alternate;
+      }
+
+      @keyframes tv-drift-a {
+        to {
+          transform: translate(-22%, 18%) scale(1.15);
+        }
+      }
+
+      @keyframes tv-drift-b {
+        to {
+          transform: translate(38%, -12%) scale(0.85);
+        }
       }
 
       .icon {
         position: relative;
         display: flex;
-        width: 40px;
+        width: 44px;
         height: 40px;
+        color: var(--secondary-text-color, #727272);
         transition:
-          color 400ms ease,
+          color 500ms ease,
+          filter 500ms ease,
           transform 450ms var(--_tile-ease);
         --mdc-icon-size: 40px;
       }
 
+      .icon svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+
+      .icon .frame,
+      .icon .stand {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      /* A imagem na tela só existe com a TV ligada. */
+      .icon .screen {
+        opacity: 0;
+        transition: opacity 600ms ease;
+      }
+
+      .icon .shine {
+        fill: #fff;
+        opacity: 0;
+        transition: opacity 600ms ease;
+      }
+
       .tile.active .icon {
-        color: var(
-          --glass-active-color,
-          var(--tile-active-color, var(--state-active-color, #ffc107))
-        );
+        color: var(--primary-text-color, #212121);
+        filter: drop-shadow(0 3px 10px color-mix(in srgb, var(--_tv-a) 60%, transparent));
+      }
+
+      .tile.active .icon .screen {
+        opacity: 1;
+      }
+
+      .tile.active .icon .shine {
+        opacity: 0.28;
+      }
+
+      /* Com ícone escolhido na configuração, ele só muda de cor. */
+      .tile.active .icon.custom {
+        color: var(--_tv-a);
+      }
+
+      /* Ponto de "ligada", pulsando de leve no canto. */
+      .live {
+        position: absolute;
+        top: 20px;
+        right: 20px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #34d17a;
+        box-shadow: 0 0 0 4px color-mix(in srgb, #34d17a 22%, transparent);
+        animation: tv-live 2400ms ease-in-out infinite alternate;
+      }
+
+      @keyframes tv-live {
+        to {
+          box-shadow: 0 0 0 7px color-mix(in srgb, #34d17a 0%, transparent);
+        }
       }
 
       @media (hover: hover) {
@@ -494,6 +630,12 @@ export class GlassTv extends LitElement {
         .icon,
         dialog button {
           transition: none;
+        }
+
+        .ambient::before,
+        .ambient::after,
+        .live {
+          animation: none;
         }
 
         button.glass.tile .icon,
@@ -1048,12 +1190,17 @@ export class GlassTv extends LitElement {
     const name = entityName(stateObj, this._config);
     const state = formatState(this.hass, stateObj);
     const press = this._press;
+    const on = this._isOn;
+    // O que está passando, quando a integração informa.
+    const { app_name, source } = stateObj.attributes;
+    const playing = [app_name, source].find((v) => typeof v === 'string' && v);
+    const detail = on && typeof playing === 'string' && playing !== 'TV' ? playing : '';
 
     return html`
       <button
         type="button"
-        class="glass tile ${this._isOn ? 'active' : ''} ${unavailable ? 'unavailable' : ''}"
-        aria-label="${name}: ${state}"
+        class="glass tile ${on ? 'active' : ''} ${unavailable ? 'unavailable' : ''}"
+        aria-label="${name}: ${detail ? `${state}, ${detail}` : state}"
         aria-haspopup="dialog"
         @click=${press.click}
         @pointerdown=${press.pointerdown}
@@ -1063,16 +1210,16 @@ export class GlassTv extends LitElement {
         @pointerleave=${press.pointerleave}
         @contextmenu=${press.contextmenu}
       >
-        <span class="icon">
-          <ha-state-icon
-            .hass=${this.hass}
-            .stateObj=${stateObj}
-            .icon=${this._config.icon}
-          ></ha-state-icon>
+        <span class="ambient"></span>
+        ${on ? html`<span class="live"></span>` : nothing}
+        <span class="icon ${this._config.icon ? 'custom' : ''}">
+          ${this._config.icon
+            ? html`<ha-icon icon=${this._config.icon}></ha-icon>`
+            : TV_ICON}
         </span>
         <span class="text">
           <span class="name">${name}</span>
-          <span class="state secondary">${state}</span>
+          <span class="state secondary">${detail ? `${state} · ${detail}` : state}</span>
         </span>
       </button>
       ${this._open ? this._renderRemote(name, state) : nothing}
