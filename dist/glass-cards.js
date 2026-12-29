@@ -1996,6 +1996,7 @@ sa, ca = 22, la = 10, ua = class extends K {
 		let e = this._current;
 		return L`
       <div
+        id="slider"
         class="slider ${e > 0 ? "lit" : ""} ${e >= 8 ? "roomy" : ""} ${this._dragging ? "dragging" : ""}"
         style="--_level: ${e / 100}"
         role="slider"
@@ -2251,7 +2252,7 @@ var eo, to = {
 	svg_active: "SVG quando ligado (URL)",
 	slider: "Slider de luminosidade",
 	slider_style: "Estilo do slider"
-}, no = ["card", "capsule"], ro = 8, io = 3e3, ao = class extends K {
+}, no = ["card", "capsule"], ro = "slider", io = 8, ao = 3e3, oo = class extends K {
 	static getStubConfig(e, t = [], n = []) {
 		let r = [...t, ...n];
 		return { entity: r.find((e) => m.has(a(e))) ?? r[0] ?? "" };
@@ -2389,7 +2390,7 @@ var eo, to = {
 		if (t.from === void 0) {
 			this._press.pointermove(e);
 			let r = Math.abs(e.clientY - t.y);
-			if (Math.max(Math.abs(n), r) < ro) return;
+			if (Math.max(Math.abs(n), r) < io) return;
 			if (r > Math.abs(n)) {
 				this._drag = void 0;
 				return;
@@ -2418,7 +2419,7 @@ var eo, to = {
 		let { value: t } = e.detail;
 		if (t === void 0 || !this.hass || !this._config) return;
 		clearTimeout(this._pendingTimer), this._pending = t;
-		let n = setTimeout(() => this._clearPending(), io);
+		let n = setTimeout(() => this._clearPending(), ao);
 		this._pendingTimer = n, function(e, t, n) {
 			return n > 0 ? e.callService("light", "turn_on", {
 				entity_id: t,
@@ -2446,6 +2447,7 @@ var eo, to = {
 		let g = !t && m.has(a(this._config.entity)), _ = this._press, v = n && this._config.svg_active?.trim() || this._config.svg?.trim(), y = `glass tile ${n ? "active" : ""} ${t ? "unavailable" : ""}`, b = L`
       <button
         type="button"
+        id=${f && !t ? ro : z}
         class=${i ? `main ${f ? "draggable" : ""}` : y}
         aria-label="${r}: ${h ?? d}"
         aria-pressed=${g ? String(n) : z}
@@ -2493,7 +2495,7 @@ var eo, to = {
     `;
 	}
 };
-eo = ao, eo.properties = {
+eo = oo, eo.properties = {
 	hass: { attribute: !1 },
 	_config: { state: !0 },
 	_pending: { state: !0 }
@@ -2695,25 +2697,25 @@ eo = ao, eo.properties = {
     `
 ];
 // src/cards/glass-water-tank.ts
-var oo, so = {
+var so, co = {
 	entity: "Entidade do volume (L)",
 	name: "Nome",
 	capacity: "Capacidade da caixa (L)",
 	percent_entity: "Entidade do nível (%)"
-}, co = "M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0 Z", lo = (e) => en`
+}, lo = "M0 5 Q25 0 50 5 T100 5 T150 5 T200 5 V10 H0 Z", uo = (e) => en`
   <svg class="wave ${e} animated" viewBox="0 0 200 10" preserveAspectRatio="none">
-    <path d=${co}></path>
+    <path d=${lo}></path>
   </svg>
 `;
-function uo(e) {
+function es(e) {
 	return e == null || e === "";
 }
-function es(e) {
+function ts(e) {
 	if (o(e)) return;
 	let t = Number.parseFloat(e.state);
 	return Number.isFinite(t) ? t : void 0;
 }
-var ts = class extends K {
+var ns = class extends K {
 	static getStubConfig(e, t = [], n = []) {
 		let r = [...t, ...n];
 		return {
@@ -2746,7 +2748,7 @@ var ts = class extends K {
 					selector: { entity: {} }
 				}
 			],
-			computeLabel: (e) => so[e.name]
+			computeLabel: (e) => co[e.name]
 		};
 	}
 	constructor() {
@@ -2762,7 +2764,7 @@ var ts = class extends K {
 		let { entity: t, capacity: n, percent_entity: r } = e;
 		if (!t) throw Error("glass-water-tank: a opção \"entity\" é obrigatória.");
 		if (!i(t)) throw Error(`glass-water-tank: "entity" deve ter o formato dominio.nome (recebido: ${String(t)}).`);
-		let a = !uo(n), o = !uo(r);
+		let a = !es(n), o = !es(r);
 		if (!a && !o) throw Error("glass-water-tank: informe \"capacity\" (capacidade em litros) ou \"percent_entity\" (sensor de nível em %).");
 		if (a && !(Number(n) > 0 && Number.isFinite(Number(n)))) throw Error("glass-water-tank: \"capacity\" deve ser um número maior que zero.");
 		if (o && !i(r)) throw Error(`glass-water-tank: "percent_entity" deve ter o formato dominio.nome (recebido: ${String(r)}).`);
@@ -2798,9 +2800,9 @@ var ts = class extends K {
 	}
 	_percent(e) {
 		let { percent_entity: t, capacity: n } = this._config, r;
-		if (t) r = es(this.hass?.states?.[t]);
+		if (t) r = ts(this.hass?.states?.[t]);
 		else if (n) {
-			let t = es(e);
+			let t = ts(e);
 			r = t === void 0 ? void 0 : t / n * 100;
 		}
 		return r === void 0 ? void 0 : Math.min(100, Math.max(0, r));
@@ -2836,7 +2838,7 @@ var ts = class extends K {
           style="--level: ${i ?? 0}"
           aria-hidden="true"
         >
-          ${lo("back")}${lo("front")}
+          ${uo("back")}${uo("front")}
         </span>
         <span class="percent">
           ${a === void 0 ? z : L`${a}<small>%</small>`}
@@ -2849,10 +2851,10 @@ var ts = class extends K {
     `;
 	}
 };
-oo = ts, oo.properties = {
+so = ns, so.properties = {
 	hass: { attribute: !1 },
 	_config: { state: !0 }
-}, oo.styles = [
+}, so.styles = [
 	Z,
 	Q,
 	t`
@@ -2924,10 +2926,10 @@ oo = ts, oo.properties = {
         opacity: 0.7;
       }
     `
-], e("glass-tile", ao, {
+], e("glass-tile", oo, {
 	name: "Glass Tile",
 	description: "Botão de vidro fosco com ícone, nome e estado."
-}), e("glass-water-tank", ts, {
+}), e("glass-water-tank", ns, {
 	name: "Glass Water Tank",
 	description: "Caixa d'água com nível animado, nome e volume em litros."
 }), e("glass-camera", aa, {

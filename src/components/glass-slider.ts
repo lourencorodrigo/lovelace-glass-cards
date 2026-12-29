@@ -354,6 +354,7 @@ export class GlassSlider extends LitElement {
     const lit = value > 0;
     return html`
       <div
+        id="slider"
         class="slider ${lit ? 'lit' : ''} ${value >= 8 ? 'roomy' : ''} ${this._dragging ? 'dragging' : ''}"
         style="--_level: ${value / 100}"
         role="slider"

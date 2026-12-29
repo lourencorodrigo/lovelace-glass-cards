@@ -40,6 +40,13 @@ const FORM_LABELS: Record<string, string> = {
 
 const SLIDER_STYLES: readonly SliderVariant[] = ['card', 'capsule'];
 
+/**
+ * O Swipe Navigation escuta os gestos na fase de captura, então não adianta
+ * parar a propagação: ele só ignora toques que começam num elemento da sua
+ * lista de exceções, e `#slider` (slider do tile nativo) é uma delas.
+ */
+const SWIPE_EXCEPTION_ID = 'slider';
+
 /** Distância em px para um toque no card virar ajuste de luminosidade. */
 const DRAG_THRESHOLD = 8;
 
@@ -532,6 +539,7 @@ export class GlassTile extends LitElement {
     const button = html`
       <button
         type="button"
+        id=${cardStyle && !unavailable ? SWIPE_EXCEPTION_ID : nothing}
         class=${slider ? `main ${cardStyle ? 'draggable' : ''}` : tileClass}
         aria-label="${name}: ${label ?? state}"
         aria-pressed=${toggles ? String(active) : nothing}
