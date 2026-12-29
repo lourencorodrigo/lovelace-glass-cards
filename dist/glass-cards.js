@@ -1024,11 +1024,13 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 			let t = this.renderRoot.querySelector("dialog");
 			if (!t?.open || (e?.preventDefault(), this._closing)) return;
 			this._closing = !0;
-			let n = this._morph(t, "close");
+			let n = this._fullscreen ? void 0 : this._morph(t, "close");
 			n ? n.onfinish = () => t.close() : t.close();
+		}, this._handleFullscreenChange = (e) => {
+			this._fullscreen = this._fullscreenElement === e.currentTarget;
 		}, this._handleDialogClose = () => {
 			this._closeLive(), this._refreshIfStale();
-		}, this._frames = [], this._open = !1, this._busy = !1, this._recording = !1, this._press = p({
+		}, this._frames = [], this._open = !1, this._busy = !1, this._recording = !1, this._fullscreen = !1, this._press = p({
 			onTap: () => this._runAction("tap"),
 			onHold: () => this._runAction("hold")
 		});
@@ -1187,7 +1189,7 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 			muted: t?.muted ?? !0,
 			ui: !0,
 			intersection: 0,
-			style: "ha-card { display: block; border: 0; border-radius: 0; box-shadow: none; background: none; } .player { background: none; }"
+			style: "ha-card { display: block; border: 0; border-radius: 0; box-shadow: none; background: none; } .player { background: none; } .controls > .fullscreen, .controls > .screenshot, .controls > .pictureinpicture { display: none !important; }"
 		}), n.hass = this.hass, n;
 	}
 	_createStill() {
@@ -1232,7 +1234,25 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 		this._player?.remove(), this._player = void 0, this._still = void 0;
 	}
 	_closeLive() {
-		this._dropPlayer(), this._open = !1;
+		this._dropPlayer(), this._open = !1, this._fullscreen = !1;
+	}
+	get _fullscreenElement() {
+		return this.renderRoot.fullscreenElement ?? null;
+	}
+	_toggleFullscreen() {
+		let e = this.renderRoot.querySelector(".window");
+		if (!e) return;
+		let t = (e) => console.warn("glass-camera: falha na tela cheia", e);
+		if (this._fullscreenElement === e) document.exitFullscreen().catch(t);
+		else if (typeof e.requestFullscreen == "function") e.requestFullscreen().catch(t);
+		else {
+			let e = this._player?.shadowRoot?.querySelector("video");
+			try {
+				e?.webkitEnterFullscreen?.();
+			} catch (e) {
+				t(e);
+			}
+		}
 	}
 	_handleDialogClick(e) {
 		e.target === e.currentTarget && this._requestClose();
@@ -1353,6 +1373,7 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
       </p>`;
 	}
 	_renderLive(e) {
+		let t = this._fullscreen ? "Sair da tela cheia" : "Tela cheia";
 		return L`
       <dialog
         tabindex="-1"
@@ -1364,9 +1385,19 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
         @pointerdown=${ia}
         @mousedown=${ia}
       >
+        <div class="window" @fullscreenchange=${this._handleFullscreenChange}>
         <div class="header">
           <span class="name">${e}</span>
           ${this._renderTools()}
+          <button
+            type="button"
+            class="fullscreen-button"
+            aria-label=${t}
+            title=${t}
+            @click=${this._toggleFullscreen}
+          >
+            <ha-icon icon=${this._fullscreen ? "mdi:fullscreen-exit" : "mdi:fullscreen"}></ha-icon>
+          </button>
           <button
             type="button"
             class="close"
@@ -1396,6 +1427,7 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
                     </button>
                   `)}
               </div>` : z}
+        </div>
         </div>
       </dialog>
     `;
@@ -1458,7 +1490,8 @@ lr = aa, lr.properties = {
 	_open: { state: !0 },
 	_busy: { state: !0 },
 	_recording: { state: !0 },
-	_notice: { state: !0 }
+	_notice: { state: !0 },
+	_fullscreen: { state: !0 }
 }, lr.styles = [
 	Z,
 	Q,
@@ -1653,6 +1686,24 @@ lr = aa, lr.properties = {
         background: rgba(0, 0, 0, 0.6);
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
+      }
+
+      /* Um <dialog> não pode ir para tela cheia: quem vai é o conteúdo. */
+      .window:fullscreen {
+        display: flex;
+        flex-direction: column;
+        color: var(--_live-color);
+        background: var(--_live-bg);
+      }
+
+      .window:fullscreen .body {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .window:fullscreen .stage {
+        height: 100%;
+        aspect-ratio: auto;
       }
 
       .header {

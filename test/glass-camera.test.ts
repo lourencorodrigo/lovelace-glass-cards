@@ -167,6 +167,29 @@ describe('ao vivo', () => {
     expect(player(el)!.config).toMatchObject({ mode: 'webrtc,mse,hls,mjpeg', muted: true });
   });
 
+  it('esconde os ícones do player e põe a tela cheia no cabeçalho', async () => {
+    const el = await mount('glass-camera', { entity: CAM }, hassWith());
+    await openLive(el);
+    const style = String(player(el)!.config!.style);
+    for (const cls of ['fullscreen', 'screenshot', 'pictureinpicture']) {
+      expect(style).toContain(`.controls > .${cls}`);
+    }
+
+    const view = root(el).querySelector('.window') as HTMLElement;
+    const request = vi.fn(() => Promise.resolve());
+    view.requestFullscreen = request;
+    const button = root(el).querySelector('.header .fullscreen-button') as HTMLButtonElement;
+    expect(button.getAttribute('aria-label')).toBe('Tela cheia');
+    button.click();
+    expect(request).toHaveBeenCalledOnce();
+
+    Object.defineProperty(root(el), 'fullscreenElement', { value: view, configurable: true });
+    view.dispatchEvent(new Event('fullscreenchange'));
+    await el.updateComplete;
+    expect(button.getAttribute('aria-label')).toBe('Sair da tela cheia');
+    expect(button.querySelector('ha-icon')?.getAttribute('icon')).toBe('mdi:fullscreen-exit');
+  });
+
   it('as setas chamam onvif.ptz', async () => {
     const hass = hassWith();
     const el = await mount('glass-camera', { entity: CAM, ptz: { speed: 0.8 } }, hass);

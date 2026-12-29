@@ -154,6 +154,7 @@ export class GlassCamera extends LitElement {
     _busy: { state: true },
     _recording: { state: true },
     _notice: { state: true },
+    _fullscreen: { state: true },
   };
 
   // `declare` evita que o campo de classe substitua o acessor reativo do Lit.
@@ -166,6 +167,7 @@ export class GlassCamera extends LitElement {
   private declare _busy: boolean;
   private declare _recording: boolean;
   private declare _notice?: { text: string; error?: boolean };
+  private declare _fullscreen: boolean;
 
   private readonly _press: PressHandlers;
   private _player?: PlayerElement;
@@ -376,6 +378,24 @@ export class GlassCamera extends LitElement {
         background: rgba(0, 0, 0, 0.6);
         -webkit-backdrop-filter: blur(12px);
         backdrop-filter: blur(12px);
+      }
+
+      /* Um <dialog> não pode ir para tela cheia: quem vai é o conteúdo. */
+      .window:fullscreen {
+        display: flex;
+        flex-direction: column;
+        color: var(--_live-color);
+        background: var(--_live-bg);
+      }
+
+      .window:fullscreen .body {
+        flex: 1;
+        min-height: 0;
+      }
+
+      .window:fullscreen .stage {
+        height: 100%;
+        aspect-ratio: auto;
       }
 
       .header {
@@ -610,6 +630,7 @@ export class GlassCamera extends LitElement {
     this._open = false;
     this._busy = false;
     this._recording = false;
+    this._fullscreen = false;
     this._press = createPressHandlers({
       onTap: () => this._runAction('tap'),
       onHold: () => this._runAction('hold'),
@@ -907,7 +928,10 @@ export class GlassCamera extends LitElement {
       // Transparente até ter vídeo: a última imagem aparece por trás.
       style:
         'ha-card { display: block; border: 0; border-radius: 0; box-shadow: none; background: none; }' +
-        ' .player { background: none; }',
+        ' .player { background: none; }' +
+        // A tela cheia fica no cabeçalho da janela; foto já tem botão próprio.
+        ' .controls > .fullscreen, .controls > .screenshot, .controls > .pictureinpicture' +
+        ' { display: none !important; }',
     });
     player.hass = this.hass;
     return player;
@@ -981,7 +1005,8 @@ export class GlassCamera extends LitElement {
     ev?.preventDefault();
     if (this._closing) return;
     this._closing = true;
-    const animation = this._morph(dialog, 'close');
+    // Em tela cheia não há card visível para onde voltar.
+    const animation = this._fullscreen ? undefined : this._morph(dialog, 'close');
     if (animation) animation.onfinish = () => dialog.close();
     else dialog.close();
   };
@@ -996,6 +1021,37 @@ export class GlassCamera extends LitElement {
   private _closeLive(): void {
     this._dropPlayer();
     this._open = false;
+    this._fullscreen = false;
+  }
+
+  private get _fullscreenElement(): Element | null {
+    return (this.renderRoot as ShadowRoot).fullscreenElement ?? null;
+  }
+
+  private readonly _handleFullscreenChange = (ev: Event): void => {
+    this._fullscreen = this._fullscreenElement === ev.currentTarget;
+  };
+
+  private _toggleFullscreen(): void {
+    const view = this.renderRoot.querySelector<HTMLElement>('.window');
+    if (!view) return;
+    const warn = (err: unknown) => console.warn('glass-camera: falha na tela cheia', err);
+    if (this._fullscreenElement === view) {
+      document.exitFullscreen().catch(warn);
+    } else if (typeof view.requestFullscreen === 'function') {
+      view.requestFullscreen().catch(warn);
+    } else {
+      // iPhone: só o próprio vídeo pode ir para tela cheia.
+      const video = this._player?.shadowRoot?.querySelector('video') as
+        | (HTMLVideoElement & { webkitEnterFullscreen?: () => void })
+        | null
+        | undefined;
+      try {
+        video?.webkitEnterFullscreen?.();
+      } catch (err) {
+        warn(err);
+      }
+    }
   }
 
   private readonly _handleDialogClose = (): void => {
@@ -1155,6 +1211,7 @@ export class GlassCamera extends LitElement {
   private _renderLive(name: string) {
     // Os toques não saem da janela, para não trocar de aba em painéis com
     // navegação por gestos.
+    const fullscreenLabel = this._fullscreen ? 'Sair da tela cheia' : 'Tela cheia';
     return html`
       <dialog
         tabindex="-1"
@@ -1166,9 +1223,19 @@ export class GlassCamera extends LitElement {
         @pointerdown=${stopPropagation}
         @mousedown=${stopPropagation}
       >
+        <div class="window" @fullscreenchange=${this._handleFullscreenChange}>
         <div class="header">
           <span class="name">${name}</span>
           ${this._renderTools()}
+          <button
+            type="button"
+            class="fullscreen-button"
+            aria-label=${fullscreenLabel}
+            title=${fullscreenLabel}
+            @click=${this._toggleFullscreen}
+          >
+            <ha-icon icon=${this._fullscreen ? 'mdi:fullscreen-exit' : 'mdi:fullscreen'}></ha-icon>
+          </button>
           <button
             type="button"
             class="close"
@@ -1204,6 +1271,7 @@ export class GlassCamera extends LitElement {
                 )}
               </div>`
             : nothing}
+        </div>
         </div>
       </dialog>
     `;
