@@ -27,7 +27,8 @@ export const REFRESH_MS = 10_000;
 /** Depois disso, uma imagem que não carregou é abandonada. */
 const LOAD_TIMEOUT_MS = 30_000;
 
-const DEFAULT_MODE = 'webrtc,mse,hls,mjpeg';
+// Sem `webrtc`: quando ele conecta sem entregar imagem, o vídeo congela.
+const DEFAULT_MODE = 'mse,hls,mjpeg';
 const DEFAULT_PTZ = { speed: 0.5, duration: 0.5 };
 
 const DEFAULT_MEDIA_PATH = '/media/cameras';

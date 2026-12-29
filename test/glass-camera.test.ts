@@ -164,7 +164,7 @@ describe('ao vivo', () => {
   it('usa os padrões do contrato', async () => {
     const el = await mount('glass-camera', { entity: CAM }, hassWith());
     await openLive(el);
-    expect(player(el)!.config).toMatchObject({ mode: 'webrtc,mse,hls,mjpeg', muted: true });
+    expect(player(el)!.config).toMatchObject({ mode: 'mse,hls,mjpeg', muted: true });
   });
 
   it('esconde os ícones do player e põe a tela cheia no cabeçalho', async () => {

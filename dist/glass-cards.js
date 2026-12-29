@@ -936,7 +936,7 @@ Z = t`
   }
 `, 
 // src/cards/glass-camera.ts
-lr, ur = 1e4, dr = 3e4, ei = "webrtc,mse,hls,mjpeg", ti = {
+lr, ur = 1e4, dr = 3e4, ei = "mse,hls,mjpeg", ti = {
 	speed: .5,
 	duration: .5
 }, ni = "/media/cameras", ri = 30, ii = 5e3, ai = 2, oi = "webrtc-camera", si = {

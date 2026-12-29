@@ -120,7 +120,7 @@ entity: camera.exemplo
 name: Câmera Porteira
 show_state: true
 live:
-  mode: webrtc,mse,hls,mjpeg
+  mode: mse,hls,mjpeg
   muted: true
 ptz:
   speed: 0.5
@@ -132,7 +132,7 @@ ptz:
 | `entity` | sim | Entidade do domínio `camera`. |
 | `name` | não | Nome exibido. Padrão: o nome da entidade. |
 | `show_state` | não | Mostra o estado abaixo do nome. Padrão: `true`. |
-| `live.mode` | não | Modos de vídeo permitidos: `webrtc`, `webrtc/tcp`, `mse`, `hls`, `mp4` e `mjpeg`, separados por vírgula. Padrão: `webrtc,mse,hls,mjpeg`. |
+| `live.mode` | não | Modos de vídeo permitidos: `webrtc`, `webrtc/tcp`, `mse`, `hls`, `mp4` e `mjpeg`, separados por vírgula. Padrão: `mse,hls,mjpeg`. O `webrtc` tem menos atraso, mas fica de fora do padrão porque congela o vídeo quando conecta sem conseguir entregar imagem. |
 | `live.muted` | não | Começa sem som. Padrão: `true`. |
 | `ptz` | não | `false` esconde as setas. Padrão: setas visíveis em câmeras da integração ONVIF. |
 | `ptz.speed` | não | Velocidade do movimento, de 0 a 1. Padrão: `0.5`. |
