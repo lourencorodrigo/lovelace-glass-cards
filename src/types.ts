@@ -137,6 +137,31 @@ export interface GlassCameraConfig {
   hold_action?: CardAction;
 }
 
+export interface GlassTvApp {
+  name: string;
+  /** ID do app na TV, como `3201907018807` (Netflix). */
+  id: string | number;
+  icon?: string;
+  /** URL de uma imagem (logo) mostrada no lugar do ícone. */
+  image?: string;
+  /** Cor do ícone, em CSS. */
+  color?: string;
+}
+
+export interface GlassTvConfig {
+  type?: string;
+  /** Entidade `media_player` da TV. */
+  entity: string;
+  /** Entidade `remote` que envia as teclas. Padrão: `remote.` + nome da TV. */
+  remote?: string;
+  name?: string;
+  icon?: string;
+  /** MAC da TV: liga pela rede com `wake_on_lan.send_magic_packet`. */
+  mac?: string;
+  /** Atalhos de apps no controle. `false` esconde. */
+  apps?: false | GlassTvApp[];
+}
+
 declare global {
   interface Window {
     customCards?: CustomCardEntry[];

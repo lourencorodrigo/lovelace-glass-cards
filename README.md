@@ -7,6 +7,7 @@ Cards disponíveis:
 - [`glass-tile`](#glass-tile): botão com ícone, nome e estado.
 - [`glass-water-tank`](#glass-water-tank): caixa d'água com nível animado, nome e volume em litros.
 - [`glass-camera`](#glass-camera): imagem da câmera atualizada a cada 10 s, com vídeo ao vivo ao tocar.
+- [`glass-tv`](#glass-tv): TV Samsung, com um controle remoto ao tocar.
 
 ## Instalação
 
@@ -184,6 +185,54 @@ Comportamento:
 No editor visual ficam `entity`, `name` e `show_state`; as demais opções são editadas em YAML.
 
 Funciona com qualquer entidade `camera`, de qualquer integração. As setas são exclusivas de câmeras ONVIF.
+
+## glass-tv
+
+TV Samsung do mesmo tamanho do `glass-tile`. O toque abre um controle remoto com energia, apps, volume, canais, touchpad e teclado numérico.
+
+**Requisito:** a integração [Samsung Smart TV](https://www.home-assistant.io/integrations/samsungtv/) configurada. É ela que fala com a TV e guarda o token; o card só chama ações do Home Assistant. Os detalhes da API estão em [docs/samsung-tv-api.md](docs/samsung-tv-api.md).
+
+```yaml
+type: custom:glass-tv
+entity: media_player.samsung_tv
+```
+
+`media_player.samsung_tv` é um nome de exemplo: troque pela sua entidade.
+
+| Opção | Obrigatória | Descrição |
+|---|---|---|
+| `entity` | sim | Entidade `media_player` da TV. |
+| `remote` | não | Entidade `remote` que envia as teclas. Padrão: `remote.` + o nome da TV (`remote.samsung_tv` no exemplo). |
+| `name` | não | Nome exibido. Padrão: o nome da entidade. |
+| `icon` | não | Ícone do card. Padrão: o ícone da entidade. |
+| `mac` | não | MAC da TV, como `AA:BB:CC:DD:EE:FF`. Com ele, o botão de energia liga a TV pela rede (Wake-on-LAN). |
+| `apps` | não | Lista de atalhos de apps. `false` esconde. Padrão: Netflix, Prime Video e YouTube. |
+
+Cada app tem `name` e `id` (o ID do app na TV) e, se quiser, `icon`, `color` ou `image` (URL de um logo, como `/local/logos/globoplay.png`). Sem ícone nem imagem, o botão mostra o nome.
+
+```yaml
+type: custom:glass-tv
+entity: media_player.samsung_tv
+apps:
+  - name: Netflix
+    id: "3201907018807"
+    icon: mdi:netflix
+    color: "#e50914"
+  - name: YouTube
+    id: "111299001912"
+    image: /local/logos/youtube.png
+```
+
+Comportamento:
+
+- **Toque**: abre o controle. Feche no ✕, com Esc ou tocando fora dele.
+- **Toque longo**: abre os detalhes da entidade.
+- **Energia**: desliga com `media_player.turn_off`. Para ligar, usa `media_player.turn_on` quando a entidade aceita essa ação. Se o Home Assistant responder que a entidade "não suporta a ação media_player.turn_on", informe `mac`: o card passa a ligar a TV com `wake_on_lan.send_magic_packet`. Isso exige a integração [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) (`wake_on_lan:` no `configuration.yaml`) e a opção **Ligar com celular** ativada na TV. Sem `mac`, o card tenta a tecla `KEY_POWER`, que só funciona com a TV em espera e ainda na rede.
+- **Apps**: abrem com `media_player.play_media`, usando o ID do app.
+- **Volume, canais e demais teclas**: saem por `remote.send_command` (`KEY_VOLUP`, `KEY_CHUP`, `KEY_HOME`...). Segurar o volume repete a tecla.
+- **Touchpad**: deslize para mover (um deslize longo anda várias posições) e toque para confirmar. O botão à esquerda troca o touchpad por botões de direção; o `123` abre o teclado numérico. Embaixo ficam Voltar, Início, Menu e Entrada.
+- **Erros**: se uma ação falha ou a entidade `remote` não existe, o aviso aparece no topo do controle.
+- A TV não confirma se a tecla teve efeito, e o card não mostra o nível do volume.
 
 ## Aparência
 

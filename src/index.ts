@@ -1,6 +1,7 @@
 import { registerCard } from './utils';
 import { GlassCamera } from './cards/glass-camera';
 import { GlassTile } from './cards/glass-tile';
+import { GlassTv } from './cards/glass-tv';
 import { GlassWaterTank } from './cards/glass-water-tank';
 
 registerCard('glass-tile', GlassTile, {
@@ -16,4 +17,9 @@ registerCard('glass-water-tank', GlassWaterTank, {
 registerCard('glass-camera', GlassCamera, {
   name: 'Glass Camera',
   description: 'Câmera com imagem atualizada a cada 10 s e vídeo ao vivo ao tocar.',
+});
+
+registerCard('glass-tv', GlassTv, {
+  name: 'Glass TV',
+  description: 'TV Samsung com controle remoto ao tocar.',
 });
