@@ -675,6 +675,12 @@ export class GlassCamera extends LitElement {
         throw new Error('glass-camera: "media_path" deve ser uma pasta, como /media/cameras.');
       }
     }
+    const { hash } = config;
+    if (hash !== undefined && hash !== null) {
+      if (typeof hash !== 'string' || !hash || hash.startsWith('#')) {
+        throw new Error('glass-camera: "hash" deve ser um texto sem "#", como camera-porteira.');
+      }
+    }
     validateAction('tap_action', config.tap_action);
     validateAction('hold_action', config.hold_action);
     if (this._config && this._config.entity !== entity) {
@@ -697,6 +703,8 @@ export class GlassCamera extends LitElement {
     super.connectedCallback();
     this._timer = setInterval(() => this._refresh(), REFRESH_MS);
     document.addEventListener('visibilitychange', this._refreshIfStale);
+    window.addEventListener('location-changed', this._checkHash);
+    window.addEventListener('hashchange', this._checkHash);
     if (typeof IntersectionObserver !== 'undefined') {
       this._observer = new IntersectionObserver((entries) => {
         this._inView = entries[entries.length - 1].isIntersecting;
@@ -713,6 +721,8 @@ export class GlassCamera extends LitElement {
     clearTimeout(this._noticeTimer);
     this._notice = undefined;
     document.removeEventListener('visibilitychange', this._refreshIfStale);
+    window.removeEventListener('location-changed', this._checkHash);
+    window.removeEventListener('hashchange', this._checkHash);
     this._observer?.disconnect();
     this._observer = undefined;
     this._inView = true;
@@ -758,6 +768,8 @@ export class GlassCamera extends LitElement {
       dialog.focus();
       this._morph(dialog, 'open');
     }
+    // App aberto do zero pela notificação: o hash já está na URL.
+    this._checkHash();
   }
 
   private get _stateObj(): HassEntity | undefined {
@@ -865,6 +877,17 @@ export class GlassCamera extends LitElement {
     this._closing = false;
     this._open = true;
   }
+
+  /** Abre o vídeo quando a URL traz `#` + `hash`, como ao tocar numa notificação. */
+  private readonly _checkHash = (): void => {
+    const hash = this._config?.hash;
+    if (!hash || !this.hass || this._open) return;
+    if (window.location.hash !== `#${hash}`) return;
+    // Sem o hash na URL, fechar a janela não a reabre.
+    const { pathname, search } = window.location;
+    window.history.replaceState(window.history.state, '', pathname + search);
+    this._openLive();
+  };
 
   private _openMoreInfo(): void {
     if (!this._stateObj || !this._config) return;

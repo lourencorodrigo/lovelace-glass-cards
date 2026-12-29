@@ -129,6 +129,8 @@ export interface GlassCameraConfig {
   media_path?: string;
   /** Luz ambiente com as cores da imagem em volta do card. Padrão: `true`. */
   glow?: boolean;
+  /** Abre o vídeo quando a URL termina com `#` + este texto. */
+  hash?: string;
   /** Padrão: `live`. */
   tap_action?: CardAction;
   /** Padrão: `more-info`. */

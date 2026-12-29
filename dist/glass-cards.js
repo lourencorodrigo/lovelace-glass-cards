@@ -1015,6 +1015,11 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 	constructor() {
 		super(), this._closing = !1, this._hadMotion = !1, this._inView = !0, this._lastRefresh = 0, this._refreshIfStale = () => {
 			Date.now() - this._lastRefresh >= 1e4 && this._refresh();
+		}, this._checkHash = () => {
+			let e = this._config?.hash;
+			if (!e || !this.hass || this._open || window.location.hash !== `#${e}`) return;
+			let { pathname: t, search: n } = window.location;
+			window.history.replaceState(window.history.state, "", t + n), this._openLive();
 		}, this._requestClose = (e) => {
 			let t = this.renderRoot.querySelector("dialog");
 			if (!t?.open || (e?.preventDefault(), this._closing)) return;
@@ -1052,6 +1057,8 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 			if (typeof e != "number" || !(e >= 1 && e <= 3600)) throw Error("glass-camera: \"record.duration\" deve ser de 1 a 3600 segundos.");
 		}
 		if (l != null && (typeof l != "string" || !/^\/[\w\-./ ]+$/.test(l))) throw Error("glass-camera: \"media_path\" deve ser uma pasta, como /media/cameras.");
+		let { hash: u } = e;
+		if (u != null && (typeof u != "string" || !u || u.startsWith("#"))) throw Error("glass-camera: \"hash\" deve ser um texto sem \"#\", como camera-porteira.");
 		di("tap_action", e.tap_action), di("hold_action", e.hold_action), this._config && this._config.entity !== t && (this._frames = [], this._lastRefresh = 0), this._closeLive(), this._config = { ...e };
 	}
 	getCardSize() {
@@ -1066,12 +1073,12 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 		};
 	}
 	connectedCallback() {
-		super.connectedCallback(), this._timer = setInterval(() => this._refresh(), ur), document.addEventListener("visibilitychange", this._refreshIfStale), typeof IntersectionObserver < "u" && (this._observer = new IntersectionObserver((e) => {
+		super.connectedCallback(), this._timer = setInterval(() => this._refresh(), ur), document.addEventListener("visibilitychange", this._refreshIfStale), window.addEventListener("location-changed", this._checkHash), window.addEventListener("hashchange", this._checkHash), typeof IntersectionObserver < "u" && (this._observer = new IntersectionObserver((e) => {
 			this._inView = e[e.length - 1].isIntersecting, this._refreshIfStale();
 		}), this._observer.observe(this)), this._refreshIfStale();
 	}
 	disconnectedCallback() {
-		super.disconnectedCallback(), clearInterval(this._timer), clearTimeout(this._noticeTimer), this._notice = void 0, document.removeEventListener("visibilitychange", this._refreshIfStale), this._observer?.disconnect(), this._observer = void 0, this._inView = !0, this._press.cancel(), this._closeLive();
+		super.disconnectedCallback(), clearInterval(this._timer), clearTimeout(this._noticeTimer), this._notice = void 0, document.removeEventListener("visibilitychange", this._refreshIfStale), window.removeEventListener("location-changed", this._checkHash), window.removeEventListener("hashchange", this._checkHash), this._observer?.disconnect(), this._observer = void 0, this._inView = !0, this._press.cancel(), this._closeLive();
 	}
 	shouldUpdate(e) {
 		if ([...e.keys()].some((e) => e !== "hass")) return !0;
@@ -1089,7 +1096,7 @@ var ra = (e) => $(e) && typeof e.message == "string" && e.message || "erro desco
 	}
 	updated() {
 		let e = this.renderRoot.querySelector("dialog");
-		e && !e.open && !this._closing && (e.showModal(), e.focus(), this._morph(e, "open"));
+		e && !e.open && !this._closing && (e.showModal(), e.focus(), this._morph(e, "open")), this._checkHash();
 	}
 	get _stateObj() {
 		let e = this._config?.entity;

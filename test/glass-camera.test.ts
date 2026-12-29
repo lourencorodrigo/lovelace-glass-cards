@@ -272,6 +272,71 @@ describe('efeitos', () => {
   });
 });
 
+describe('hash na URL', () => {
+  const dialog = (el: GlassCamera) => root(el).querySelector('dialog');
+  const closeLive = async (el: GlassCamera) => {
+    (root(el).querySelector('.close') as HTMLButtonElement).click();
+    await el.updateComplete;
+  };
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it('abre o vídeo ao carregar, limpa o hash e não reabre ao fechar', async () => {
+    window.history.replaceState({ root: true }, '', '/home-chacara/home?edit=0#camera-porteira');
+    const el = await mount('glass-camera', { entity: CAM, hash: 'camera-porteira' }, hassWith());
+    await el.updateComplete;
+    expect(dialog(el)?.open).toBe(true);
+    expect(window.location.hash).toBe('');
+    expect(window.location.pathname + window.location.search).toBe('/home-chacara/home?edit=0');
+    expect(window.history.state).toEqual({ root: true });
+
+    await closeLive(el);
+    expect(dialog(el)).toBeNull();
+    await openLive(el);
+    expect(dialog(el)?.open).toBe(true);
+  });
+
+  it('abre com location-changed e hashchange; para de ouvir ao sair da tela', async () => {
+    const el = await mount('glass-camera', { entity: CAM, hash: 'camera-porteira' }, hassWith());
+    for (const type of ['location-changed', 'hashchange']) {
+      window.history.replaceState(null, '', '/home#camera-porteira');
+      window.dispatchEvent(new Event(type));
+      await el.updateComplete;
+      expect(dialog(el)?.open).toBe(true);
+      await closeLive(el);
+    }
+    el.remove();
+    window.history.replaceState(null, '', '/home#camera-porteira');
+    window.dispatchEvent(new Event('hashchange'));
+    expect(window.location.hash).toBe('#camera-porteira');
+  });
+
+  it('ignora outro hash, card sem a opção e hass ausente', async () => {
+    window.history.replaceState(null, '', '/home#camera-garagem');
+    const other = await mount('glass-camera', { entity: CAM, hash: 'camera-porteira' }, hassWith());
+    const plain = await mount('glass-camera', { entity: CAM }, hassWith());
+    await plain.updateComplete;
+    expect(dialog(other)).toBeNull();
+    expect(dialog(plain)).toBeNull();
+    expect(window.location.hash).toBe('#camera-garagem');
+
+    window.history.replaceState(null, '', '/home#camera-porteira');
+    const noHass = document.createElement('glass-camera') as GlassCamera;
+    noHass.setConfig({ entity: CAM, hash: 'camera-porteira' });
+    document.body.append(noHass);
+    await noHass.updateComplete;
+    expect(window.location.hash).toBe('#camera-porteira');
+  });
+
+  it('valida a opção', () => {
+    const el = document.createElement('glass-camera') as GlassCamera;
+    expect(() => el.setConfig({ entity: CAM, hash: '#camera' })).toThrow(/hash/);
+    expect(() => el.setConfig({ entity: CAM, hash: 5 })).toThrow(/hash/);
+  });
+});
+
 describe('movimento, foto, gravação e privacidade', () => {
   const MOTION = 'binary_sensor.porteira_motion';
   const PRIVACY = 'switch.porteira_privacy';

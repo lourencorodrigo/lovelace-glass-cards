@@ -144,6 +144,7 @@ ptz:
 | `record.duration` | não | Duração da gravação em segundos, de 1 a 3600. |
 | `media_path` | não | Pasta do Home Assistant para fotos e gravações. Padrão: `/media/cameras`. |
 | `glow` | não | Luz ambiente: as cores da imagem em volta do card. `false` desliga. Padrão: `true`. |
+| `hash` | não | Abre o vídeo sozinho quando a URL termina com `#` + este texto. Com `hash: camera-porteira`, uma notificação que abre `/meu-painel/home#camera-porteira` já mostra a câmera. |
 | `tap_action` | não | Ação do toque. Padrão: `action: live` (vídeo ao vivo). |
 | `hold_action` | não | Ação do toque longo. Padrão: `action: more-info`. |
 
