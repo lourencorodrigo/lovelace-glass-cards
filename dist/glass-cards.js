@@ -2970,11 +2970,8 @@ var so, co = [
 			this._call("media_player", "turn_off", { entity_id: e }, "A TV não desligou");
 			return;
 		}
-		let n = "A TV não ligou", r = Number(this._stateObj?.attributes?.supported_features ?? 0);
-		t ? this._call("wake_on_lan", "send_magic_packet", { mac: t }, n) : r & lo ? this._call("media_player", "turn_on", { entity_id: e }, n) : this.hass?.states?.[this._remoteId] ? this._call("remote", "send_command", {
-			entity_id: this._remoteId,
-			command: "KEY_POWER"
-		}, `${n} (configure a opção "mac" para ligar pela rede)`) : this._notify(`${n}: configure a opção "mac" para ligar pela rede.`);
+		let n = "A TV não ligou";
+		Number(this._stateObj?.attributes?.supported_features ?? 0) & lo ? this._call("media_player", "turn_on", { entity_id: e }, n) : t ? this._call("wake_on_lan", "send_magic_packet", { mac: t }, n) : this._notify(`${n}: a entidade não aceita ligar e a opção "mac" não foi configurada.`);
 	}
 	_launch(e) {
 		this._config && this._call("media_player", "play_media", {

@@ -205,7 +205,7 @@ entity: media_player.samsung_tv
 | `remote` | não | Entidade `remote` que envia as teclas. Padrão: `remote.` + o nome da TV (`remote.samsung_tv` no exemplo). |
 | `name` | não | Nome exibido. Padrão: o nome da entidade. |
 | `icon` | não | Ícone do card, como `mdi:television`. Padrão: uma TV desenhada, com a tela que acende. |
-| `mac` | não | MAC da TV, como `AA:BB:CC:DD:EE:FF`. Com ele, o botão de energia liga a TV pela rede (Wake-on-LAN). |
+| `mac` | não | MAC da TV, como `AA:BB:CC:DD:EE:FF`. Usado para ligar a TV pela rede (Wake-on-LAN) quando a entidade não aceita `media_player.turn_on`. |
 | `apps` | não | Lista de atalhos de apps. `false` esconde. Padrão: Netflix, Prime Video e YouTube. |
 
 Cada app tem `name` e `id` (o ID do app na TV) e, se quiser, `icon`, `color` ou `image` (URL de um logo, como `/local/logos/globoplay.png`). Sem ícone nem imagem, o botão mostra o nome.
@@ -229,7 +229,7 @@ Comportamento:
 - **Desligada**: vidro neutro e ícone só no contorno.
 - **Toque**: abre o controle. Feche no ✕, com Esc ou tocando fora dele.
 - **Toque longo**: abre os detalhes da entidade.
-- **Energia**: desliga com `media_player.turn_off`. Para ligar, usa `media_player.turn_on` quando a entidade aceita essa ação. Se o Home Assistant responder que a entidade "não suporta a ação media_player.turn_on", informe `mac`: o card passa a ligar a TV com `wake_on_lan.send_magic_packet`. Isso exige a integração [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) (`wake_on_lan:` no `configuration.yaml`) e a opção **Ligar com celular** ativada na TV. Sem `mac`, o card tenta a tecla `KEY_POWER`, que só funciona com a TV em espera e ainda na rede.
+- **Energia**: desliga com `media_player.turn_off`. Para ligar, usa `media_player.turn_on` sempre que a entidade aceita essa ação, mesmo com `mac` configurado. Se ela não aceita e há `mac`, envia o pacote com `wake_on_lan.send_magic_packet`, o que exige a integração [Wake on LAN](https://www.home-assistant.io/integrations/wake_on_lan/) e a opção **Ligar com celular** ativada na TV. Sem nenhum dos dois, o controle mostra um aviso. O card nunca envia `KEY_POWER`, que alterna em vez de ligar.
 - **Apps**: abrem com `media_player.play_media`, usando o ID do app.
 - **Volume, canais e demais teclas**: saem por `remote.send_command` (`KEY_VOLUP`, `KEY_CHUP`, `KEY_HOME`...). Segurar o volume repete a tecla.
 - **Touchpad**: deslize para mover (um deslize longo anda várias posições) e toque para confirmar. O botão à esquerda troca o touchpad por botões de direção; o `123` abre o teclado numérico. Embaixo ficam Voltar, Início, Menu e Entrada.

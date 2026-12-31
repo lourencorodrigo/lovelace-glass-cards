@@ -149,14 +149,25 @@ describe('controle', () => {
     expect(hass.callService).toHaveBeenCalledWith('media_player', 'turn_off', { entity_id: TV });
   });
 
-  it('liga pelo media_player quando ele aceita turn_on', async () => {
-    const hass = makeHass([makeState(TV, 'off', { supported_features: 128 }), makeState(REMOTE, 'off')]);
-    const { el } = await open({}, hass);
+  it('liga pelo media_player quando ele aceita turn_on, mesmo com "mac"', async () => {
+    const tvOff = () => [makeState(TV, 'off', { supported_features: 128 }), makeState(REMOTE, 'off')];
+    for (const config of [{}, { mac: 'AA:BB:CC:DD:EE:FF' }]) {
+      const { el, hass } = await open(config, makeHass(tvOff()));
+      find(el, '.power').click();
+      expect(hass.callService).toHaveBeenCalledWith('media_player', 'turn_on', { entity_id: TV });
+      expect(hass.callService).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('lê supported_features no momento do toque', async () => {
+    const { el, hass } = await open({ mac: 'AA:BB:CC:DD:EE:FF' }, hassWith('off'));
+    // Mesmo objeto de estado: o card não renderiza de novo, mas deve ver o valor novo.
+    hass.states[TV].attributes.supported_features = 128;
     find(el, '.power').click();
     expect(hass.callService).toHaveBeenCalledWith('media_player', 'turn_on', { entity_id: TV });
   });
 
-  it('liga com Wake-on-LAN quando "mac" está configurado', async () => {
+  it('sem turn_on, liga com Wake-on-LAN quando "mac" está configurado', async () => {
     const { el, hass } = await open({ mac: 'AA:BB:CC:DD:EE:FF' }, hassWith('off'));
     find(el, '.power').click();
     expect(hass.callService).toHaveBeenCalledWith('wake_on_lan', 'send_magic_packet', {
@@ -165,11 +176,12 @@ describe('controle', () => {
     expect(hass.callService).toHaveBeenCalledTimes(1);
   });
 
-  it('sem turn_on nem "mac", tenta a tecla de energia', async () => {
+  it('sem turn_on nem "mac", avisa e não envia KEY_POWER', async () => {
     const { el, hass } = await open({}, hassWith('off'));
     find(el, '.power').click();
-    expect(sent(hass)).toEqual(['KEY_POWER']);
-    expect(hass.callService).toHaveBeenCalledTimes(1);
+    await el.updateComplete;
+    expect(hass.callService).not.toHaveBeenCalled();
+    expect(find(el, '.notice').textContent).toContain('A TV não ligou');
   });
 
   it('abre os apps padrão e os configurados', async () => {

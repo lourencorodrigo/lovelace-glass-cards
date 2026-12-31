@@ -838,9 +838,10 @@ export class GlassTv extends LitElement {
   }
 
   /**
-   * Desligar é sempre `media_player.turn_off`. Para ligar, a integração só
-   * oferece `turn_on` quando conhece o MAC da TV; sem isso, o card manda o
-   * pacote Wake-on-LAN (opção `mac`) ou, em último caso, a tecla de energia.
+   * Desligar é sempre `media_player.turn_off`. Para ligar, vale o que a
+   * entidade aceita no momento do toque: `media_player.turn_on` primeiro e,
+   * só se ela não aceitar, o pacote Wake-on-LAN (opção `mac`). `KEY_POWER`
+   * fica de fora, porque alterna em vez de ligar.
    */
   private _togglePower(): void {
     if (!this._config) return;
@@ -851,19 +852,12 @@ export class GlassTv extends LitElement {
     }
     const failure = 'A TV não ligou';
     const features = Number(this._stateObj?.attributes?.supported_features ?? 0);
-    if (mac) {
-      this._call('wake_on_lan', 'send_magic_packet', { mac }, failure);
-    } else if (features & FEATURE_TURN_ON) {
+    if (features & FEATURE_TURN_ON) {
       this._call('media_player', 'turn_on', { entity_id: entity }, failure);
-    } else if (this.hass?.states?.[this._remoteId]) {
-      this._call(
-        'remote',
-        'send_command',
-        { entity_id: this._remoteId, command: 'KEY_POWER' },
-        `${failure} (configure a opção "mac" para ligar pela rede)`,
-      );
+    } else if (mac) {
+      this._call('wake_on_lan', 'send_magic_packet', { mac }, failure);
     } else {
-      this._notify(`${failure}: configure a opção "mac" para ligar pela rede.`);
+      this._notify(`${failure}: a entidade não aceita ligar e a opção "mac" não foi configurada.`);
     }
   }
 
